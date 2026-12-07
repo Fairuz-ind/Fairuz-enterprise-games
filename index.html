@@ -20,6 +20,16 @@ a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:#9dff8
 .card h2{margin:0 0 6px;font-size:20px;color:#cfe3ff}
 .card p{margin:0;font-size:14px;color:#a9c4ee;line-height:1.45}
 .play{margin-top:12px;color:#ffd34a;font-weight:bold}
+.apk-head{max-width:960px;margin:24px auto 0;padding:0 16px}
+.apk-head h2{margin:0 0 6px;color:#ffe9a0;font-size:24px;text-shadow:2px 2px 0 #a8761c}
+.apk-head p{margin:0;color:#7f9bc9;font-size:14px;line-height:1.5}
+.apk{max-width:960px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+a.dl{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;background:#0c1838;padding:12px;border:2px solid #16295a;box-shadow:inset 0 -4px 0 #060d22,inset 0 2px 0 #3563b8;transition:transform .1s}
+a.dl:hover,a.dl:focus-visible{transform:translateY(-3px);border-color:#ffd34a;outline:none}
+a.dl img{width:56px;height:56px;image-rendering:pixelated;flex:none;border:2px solid #16295a}
+a.dl b{display:block;color:#cfe3ff;font-size:15px}
+a.dl small{display:block;color:#7f9bc9;font-size:12px;margin-top:2px}
+a.dl span{display:block;color:#ffd34a;font-weight:bold;font-size:13px;margin-top:4px}
 footer{text-align:center;color:#4a6494;padding:32px 16px;font-size:13px}
 footer a{color:#7f9bc9}
 </style>
@@ -28,7 +38,7 @@ footer a{color:#7f9bc9}
 <header>
   <div class="logo">FE</div>
   <h1>FAIRUZ ENTERPRISE</h1>
-  <p class="sub">Kumpulan game HTML · main langsung di browser</p>
+  <p class="sub">Kumpulan game HTML · main langsung di browser · <a href="#apk" style="color:#ffd34a">download APK Android</a></p>
 </header>
 <main>
   <a class="card" href="menara-terakhir/"><span class="tag">TOWER DEFENSE</span><h2>Menara Terakhir</h2><p>Tahan sepuluh gelombang zombie dan ungkap rahasia Proyek Kelabu.</p><div class="play">▶ MAIN</div></a>
@@ -40,6 +50,20 @@ footer a{color:#7f9bc9}
   <a class="card" href="echoes-of-the-veil/"><span class="tag">ADVENTURE RPG · PIXEL</span><h2>Echoes of the Veil</h2><p>Jelajahi Elyndra, kumpulkan fragmen ingatan, dan kalahkan Forest Guardian lewat battle turn-based.</p><div class="play">▶ MAIN</div></a>
   <a class="card" href="lirik-jadi-kode/"><span class="tag">TOOL</span><h2>Lirik Jadi Kode</h2><p>Bikin video lirik yang diketik seperti kode.</p><div class="play">▶ BUKA</div></a>
 </main>
+<section class="apk-head" id="apk">
+  <h2>📱 Download APK Android</h2>
+  <p>Main tanpa browser dan tanpa internet. Setelah download, buka file APK lalu izinkan <em>“Instal dari sumber tidak dikenal”</em> jika diminta. Tombol Kembali: sekali untuk menu, dua kali untuk keluar.</p>
+</section>
+<div class="apk">
+  <a class="dl" href="apk/echoes-of-the-veil.apk" download><img src="apk/icons/echoes-of-the-veil.png" alt=""><div><b>Echoes of the Veil</b><small>Adventure RPG · 1.0 MB</small><span>⬇ DOWNLOAD APK</span></div></a>
+  <a class="dl" href="apk/menara-terakhir.apk" download><img src="apk/icons/menara-terakhir.png" alt=""><div><b>Menara Terakhir</b><small>Tower Defense · 77 KB</small><span>⬇ DOWNLOAD APK</span></div></a>
+  <a class="dl" href="apk/nusantara-retakan-waktu.apk" download><img src="apk/icons/nusantara-retakan-waktu.png" alt=""><div><b>Nusantara: Retakan Waktu</b><small>Action RPG · 93 KB</small><span>⬇ DOWNLOAD APK</span></div></a>
+  <a class="dl" href="apk/sengketa-nusantara.apk" download><img src="apk/icons/sengketa-nusantara.png" alt=""><div><b>Sengketa Nusantara</b><small>Fighting 2 Pemain · 61 KB</small><span>⬇ DOWNLOAD APK</span></div></a>
+  <a class="dl" href="apk/zona-mati.apk" download><img src="apk/icons/zona-mati.png" alt=""><div><b>Zona Mati</b><small>Survival · 277 KB</small><span>⬇ DOWNLOAD APK</span></div></a>
+  <a class="dl" href="apk/100-days-at-the-farm.apk" download><img src="apk/icons/100-days-at-the-farm.png" alt=""><div><b>100 Days at the Farm</b><small>Horor Pixel · 101 KB</small><span>⬇ DOWNLOAD APK</span></div></a>
+  <a class="dl" href="apk/hanya-kamu.apk" download><img src="apk/icons/hanya-kamu.png" alt=""><div><b>Hanya Kamu</b><small>Cerita · 53 KB</small><span>⬇ DOWNLOAD APK</span></div></a>
+  <a class="dl" href="apk/lirik-jadi-kode.apk" download><img src="apk/icons/lirik-jadi-kode.png" alt=""><div><b>Lirik Jadi Kode</b><small>Tool Video · 65 KB</small><span>⬇ DOWNLOAD APK</span></div></a>
+</div>
 <footer>© 2026 Fairuz Enterprise · TikTok <a href="https://www.tiktok.com/@_fyruz1">@_fyruz1</a></footer>
 </body>
 </html>

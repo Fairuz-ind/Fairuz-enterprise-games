@@ -21,6 +21,23 @@ Setiap game berupa satu file HTML mandiri dan bisa langsung dimainkan di browser
 |---|---|---|
 | **Lirik Jadi Kode** | Pembuat video lirik bergaya kode | [`lirik-jadi-kode/`](lirik-jadi-kode/) |
 
+## Download APK (Android)
+
+Semua game juga tersedia sebagai aplikasi Android: layar penuh, tanpa browser, dan bisa dimainkan offline.
+
+| Aplikasi | Ukuran | File |
+|---|---|---|
+| **Echoes of the Veil** | 1.0 MB | [`apk/echoes-of-the-veil.apk`](apk/echoes-of-the-veil.apk) |
+| **Menara Terakhir** | 77 KB | [`apk/menara-terakhir.apk`](apk/menara-terakhir.apk) |
+| **Nusantara: Retakan Waktu** | 93 KB | [`apk/nusantara-retakan-waktu.apk`](apk/nusantara-retakan-waktu.apk) |
+| **Sengketa Nusantara** | 61 KB | [`apk/sengketa-nusantara.apk`](apk/sengketa-nusantara.apk) |
+| **Zona Mati** | 277 KB | [`apk/zona-mati.apk`](apk/zona-mati.apk) |
+| **100 Days at the Farm** | 101 KB | [`apk/100-days-at-the-farm.apk`](apk/100-days-at-the-farm.apk) |
+| **Hanya Kamu** | 53 KB | [`apk/hanya-kamu.apk`](apk/hanya-kamu.apk) |
+| **Lirik Jadi Kode** | 65 KB | [`apk/lirik-jadi-kode.apk`](apk/lirik-jadi-kode.apk) |
+
+**Cara instal:** download APK, buka file-nya, lalu izinkan “Instal dari sumber tidak dikenal” jika diminta. Minimal Android 5.0. Tombol Kembali sekali membuka menu game, dua kali keluar dari aplikasi. Di Lirik Jadi Kode, video yang diunduh tersimpan di folder Download.
+
 ## Cara Main
 
 - **Online:** buka halaman GitHub Pages repo ini (kalau sudah diaktifkan), lalu pilih game.
