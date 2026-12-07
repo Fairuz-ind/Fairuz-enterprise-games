@@ -32,9 +32,9 @@ Semua game juga tersedia sebagai aplikasi Android: layar penuh, tanpa browser, d
 | **Nusantara: Retakan Waktu** | 305 KB | [`apk/nusantara-retakan-waktu.apk`](apk/nusantara-retakan-waktu.apk) |
 | **Sengketa Nusantara** | 97 KB | [`apk/sengketa-nusantara.apk`](apk/sengketa-nusantara.apk) |
 | **Zona Mati** | 277 KB | [`apk/zona-mati.apk`](apk/zona-mati.apk) |
-| **100 Days at the Farm** | 101 KB | [`apk/100-days-at-the-farm.apk`](apk/100-days-at-the-farm.apk) |
-| **Hanya Kamu** | 53 KB | [`apk/hanya-kamu.apk`](apk/hanya-kamu.apk) |
-| **Lirik Jadi Kode** | 65 KB | [`apk/lirik-jadi-kode.apk`](apk/lirik-jadi-kode.apk) |
+| **100 Days at the Farm** | 113 KB | [`apk/100-days-at-the-farm.apk`](apk/100-days-at-the-farm.apk) |
+| **Hanya Kamu** | 57 KB | [`apk/hanya-kamu.apk`](apk/hanya-kamu.apk) |
+| **Lirik Jadi Kode** | 69 KB | [`apk/lirik-jadi-kode.apk`](apk/lirik-jadi-kode.apk) |
 
 **Cara instal:** download APK, buka file-nya, lalu izinkan “Instal dari sumber tidak dikenal” jika diminta. Minimal Android 5.0. Tombol Kembali sekali membuka menu game, dua kali keluar dari aplikasi. Di Lirik Jadi Kode, video yang diunduh tersimpan di folder Download.
 
