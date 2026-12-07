@@ -29,8 +29,8 @@ Semua game juga tersedia sebagai aplikasi Android: layar penuh, tanpa browser, d
 |---|---|---|
 | **Echoes of the Veil** | 1.0 MB | [`apk/echoes-of-the-veil.apk`](apk/echoes-of-the-veil.apk) |
 | **Menara Terakhir** | 77 KB | [`apk/menara-terakhir.apk`](apk/menara-terakhir.apk) |
-| **Nusantara: Retakan Waktu** | 93 KB | [`apk/nusantara-retakan-waktu.apk`](apk/nusantara-retakan-waktu.apk) |
-| **Sengketa Nusantara** | 61 KB | [`apk/sengketa-nusantara.apk`](apk/sengketa-nusantara.apk) |
+| **Nusantara: Retakan Waktu** | 305 KB | [`apk/nusantara-retakan-waktu.apk`](apk/nusantara-retakan-waktu.apk) |
+| **Sengketa Nusantara** | 97 KB | [`apk/sengketa-nusantara.apk`](apk/sengketa-nusantara.apk) |
 | **Zona Mati** | 277 KB | [`apk/zona-mati.apk`](apk/zona-mati.apk) |
 | **100 Days at the Farm** | 101 KB | [`apk/100-days-at-the-farm.apk`](apk/100-days-at-the-farm.apk) |
 | **Hanya Kamu** | 53 KB | [`apk/hanya-kamu.apk`](apk/hanya-kamu.apk) |
