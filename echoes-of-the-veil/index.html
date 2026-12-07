@@ -107,7 +107,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
 #bpl .row span{width:70px;text-align:right;color:var(--ink);font-size:13px}
 #bpl .st{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;min-height:18px}
 .tag{font-size:11px;padding:1px 6px;border-radius:3px;font-weight:700;background:#26314d}
-.tag.burn{background:#8a3412;color:#ffd0a8}.tag.poison{background:#4a2266;color:#e5b8ff}.tag.freeze{background:#124a66;color:#bff0ff}.tag.stun{background:#665c12;color:#fff3a8}.tag.weak{background:#5c2a2a;color:#ffb8b8}.tag.guard{background:#1d4a3a;color:#b8ffe0}.tag.def{background:#1d3a5c;color:#b8dcff}.tag.harden{background:#3a4a1d;color:#e0ffb8}
+.tag.burn{background:#8a3412;color:#ffd0a8}.tag.poison{background:#4a2266;color:#e5b8ff}.tag.freeze{background:#124a66;color:#bff0ff}.tag.stun{background:#665c12;color:#fff3a8}.tag.weak{background:#5c2a2a;color:#ffb8b8}.tag.guard{background:#1d4a3a;color:#b8ffe0}.tag.def{background:#1d3a5c;color:#b8dcff}.tag.brk{background:#2a4a14;color:#d8ffb0}.tag.atkup{background:#5a1a14;color:#ffc8b8}.tag.harden{background:#3a4a1d;color:#e0ffb8}
 .bact{position:absolute;right:12px;bottom:12px;width:250px;padding:8px 6px;max-height:300px;overflow:auto}
 .bact h5{font-size:12px;color:var(--cy);padding:2px 12px 4px;font-weight:600}
 #blog{position:absolute;left:326px;right:274px;bottom:12px;height:96px;padding:8px 12px;font-size:14px;line-height:1.35;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
@@ -1066,7 +1066,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     g.globalCompositeOperation = "source-over";
     g.drawImage(c, 0, 0);
     return bg.toDataURL();
-  }, paintHeroBattle = function(pose, f) {
+  }, paintHeroBattle = function(pose, f, wt = "sword") {
     const p = PNT(52, 66, 2, 2), w = f ? 1 : 0, b = f ? 1 : 0;
     p.poly([[17, 22 + b], [26, 22 + b], [24, 40], [15, 56 + w], [3, 60 - w], [0, 50 + w], [9, 33]], RAMP.cape);
     p.poly([[9, 33], [12, 36], [5, 58 - w], [3, 60 - w], [0, 50 + w]], RAMP.capeIn);
@@ -1083,9 +1083,26 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     p.rect(36, 58, 2, 2, RAMP.lea[0]);
     if (pose === "cast") {
       p.rect(15, 27 + b, 4, 10, RAMP.tunic);
-      p.line(16, 38, 6, 52, RAMP.metal[2], 0, 2);
-      p.line(17, 38, 7, 52, RAMP.metal[3]);
-      p.rect(13, 36, 6, 2, RAMP.gold);
+      if (wt === "sword") {
+        p.line(16, 38, 6, 52, RAMP.metal[2], 0, 2);
+        p.line(17, 38, 7, 52, RAMP.metal[3]);
+        p.rect(13, 36, 6, 2, RAMP.gold);
+      }
+      if (wt === "spear") {
+        p.line(18, 40, 6, 6, "#5e3620", 0, 2);
+        p.poly([[4, 9], [3, 0], [8, 7]], RAMP.metal);
+      }
+      if (wt === "bow") {
+        for (let y = 26; y <= 56; y++) p.rect(12 - Math.round(3 * Math.sin((y - 26) / 30 * Math.PI)), y, 2, 1, "#7a4a24");
+        p.line(13, 26, 13, 56, "#e8e0c8");
+      }
+      if (wt === "staff") {
+        p.line(16, 56, 14, 14, "#5e3620", 0, 2);
+        p.ell(14, 11, 2.6, 2.6, ["#5a2aa8", "#8a5ae8", "#c8a8ff", "#ffffff"], 1);
+      }
+      if (wt === "dagger") {
+        p.line(16, 38, 12, 47, RAMP.metal[2], 0, 2);
+      }
     }
     p.poly([[16, 23 + b], [30, 23 + b], [31, 41], [15, 41]], RAMP.tunic);
     for (let k = 0; k < 16; k++) {
@@ -1117,21 +1134,96 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     if (pose === "idle") {
       p.rect(27, 26 + b, 4, 9, RAMP.tunic);
       p.rect(29, 34 + b, 5, 4, RAMP.lea);
-      p.line(33, 35 + b, 48, 16 + b, RAMP.metal[2], 0, 2);
-      p.line(34, 36 + b, 49, 17 + b, RAMP.metal[1]);
-      p.line(33, 34 + b, 48, 15 + b, RAMP.metal[3]);
-      for (let k = 0; k < 4; k++) p.px(37 + k * 3, 30 + b - k * 3.8, "#5ee7ff", 1);
-      p.line(29, 32 + b, 35, 38 + b, RAMP.gold[2], 0, 2);
-      p.ell(31, 38 + b, 1.6, 1.6, RAMP.orbC, 1);
+      if (wt === "sword") {
+        p.line(33, 35 + b, 48, 16 + b, RAMP.metal[2], 0, 2);
+        p.line(34, 36 + b, 49, 17 + b, RAMP.metal[1]);
+        p.line(33, 34 + b, 48, 15 + b, RAMP.metal[3]);
+        for (let k = 0; k < 4; k++) p.px(37 + k * 3, 30 + b - k * 3.8, "#5ee7ff", 1);
+        p.line(29, 32 + b, 35, 38 + b, RAMP.gold[2], 0, 2);
+        p.ell(31, 38 + b, 1.6, 1.6, RAMP.orbC, 1);
+      }
+      if (wt === "spear") {
+        p.line(25, 50 + b, 45, 8 + b, "#5e3620", 0, 2);
+        p.line(26, 50 + b, 46, 8 + b, "#94643c");
+        p.poly([[43, 11 + b], [48, 0 + b], [47, 12 + b]], RAMP.metal);
+        p.px(46, 4 + b, "#e8f0ff");
+        p.rect(42, 12 + b, 3, 2, RAMP.gold);
+        p.rect(41, 14 + b, 2, 3, ["#7a1a14", "#c8281e", "#ff4a3a", "#ff8a6a"]);
+        p.px(45, 7 + b, "#5ee7ff", 1);
+      }
+      if (wt === "bow") {
+        p.rect(11, 24 + b, 5, 13, RAMP.lea);
+        for (let k = 0; k < 3; k++) {
+          p.rect(11 + k * 2, 21 + b, 1, 4, "#e8e0c8");
+          p.px(11 + k * 2, 20 + b, "#ff5d5d");
+        }
+        for (let y = 12; y <= 54; y++) {
+          const x = 36 + Math.round(5 * Math.sin((y - 12) / 42 * Math.PI));
+          p.rect(x, y + b, 2, 1, y < 16 || y > 50 ? RAMP.gold[2] : "#7a4a24");
+          p.px(x + 1, y + b, "#a8743a");
+        }
+        p.line(36, 12 + b, 36, 54 + b, "#e8e0c8");
+        p.rect(35, 32 + b, 4, 4, RAMP.lea);
+      }
+      if (wt === "staff") {
+        p.line(34, 56 + b, 37, 12 + b, "#5e3620", 0, 2);
+        p.line(35, 56 + b, 38, 12 + b, "#84522e");
+        p.poly([[33, 12 + b], [37, 4 + b], [41, 12 + b], [39, 10 + b], [37, 7 + b], [35, 10 + b]], RAMP.gold);
+        p.ell(37.5, 8 + b, 3.2, 3.2, ["#5a2aa8", "#8a5ae8", "#c8a8ff", "#ffffff"], 1);
+        p.px(37, 6 + b, "#ffffff", 1);
+      }
+      if (wt === "dagger") {
+        p.line(33, 36 + b, 42, 28 + b, RAMP.metal[2], 0, 2);
+        p.line(33, 35 + b, 42, 27 + b, RAMP.metal[3]);
+        p.line(31, 34 + b, 34, 38 + b, RAMP.gold[2], 0, 1);
+        p.px(42, 27 + b, "#ffffff");
+        p.line(15, 38 + b, 11, 46 + b, RAMP.metal[2], 0, 2);
+        p.px(16, 37 + b, RAMP.gold[2]);
+      }
     }
     if (pose === "atk") {
       p.poly([[27, 25], [31, 25], [40, 31], [37, 34]], RAMP.tunic);
       p.rect(38, 30, 5, 4, RAMP.lea);
-      p.line(42, 32, 50, 33, RAMP.metal[2], 0, 2);
-      p.line(42, 31, 51, 32, RAMP.metal[3]);
-      p.line(40, 28, 41, 36, RAMP.gold[2], 0, 2);
-      p.ell(38, 32, 1.6, 1.6, RAMP.orbC, 1);
-      for (let k = 0; k < 3; k++) p.px(44 + k * 2, 32, "#5ee7ff", 1);
+      if (wt === "sword") {
+        p.line(42, 32, 50, 33, RAMP.metal[2], 0, 2);
+        p.line(42, 31, 51, 32, RAMP.metal[3]);
+        p.line(40, 28, 41, 36, RAMP.gold[2], 0, 2);
+        p.ell(38, 32, 1.6, 1.6, RAMP.orbC, 1);
+        for (let k = 0; k < 3; k++) p.px(44 + k * 2, 32, "#5ee7ff", 1);
+      }
+      if (wt === "spear") {
+        p.line(14, 32, 46, 32, "#5e3620", 0, 2);
+        p.line(14, 32, 46, 32, "#94643c");
+        p.poly([[45, 29], [51, 32.5], [45, 36]], RAMP.metal);
+        p.rect(43, 30, 2, 5, RAMP.gold);
+        p.px(49, 32, "#e8f0ff");
+      }
+      if (wt === "bow") {
+        p.rect(11, 24, 5, 13, RAMP.lea);
+        for (let y = 14; y <= 50; y++) {
+          const x = 44 + Math.round(3 * Math.sin((y - 14) / 36 * Math.PI));
+          p.rect(x, y, 2, 1, y < 17 || y > 47 ? RAMP.gold[2] : "#7a4a24");
+        }
+        p.line(45, 14, 36, 32, "#e8e0c8");
+        p.line(36, 32, 45, 50, "#e8e0c8");
+        p.line(34, 32, 50, 32, "#8a5a2a");
+        p.poly([[49, 30], [52, 32], [49, 34]], RAMP.metal);
+        p.rect(34, 31, 2, 3, "#ff5d5d");
+      }
+      if (wt === "staff") {
+        p.line(26, 42, 46, 27, "#5e3620", 0, 2);
+        p.line(26, 43, 46, 28, "#84522e");
+        p.ell(48, 25, 3.6, 3.6, ["#5a2aa8", "#8a5ae8", "#c8a8ff", "#ffffff"], 1);
+        p.px(47, 23, "#ffffff", 1);
+        p.px(51, 22, "#5ee7ff", 1);
+        p.px(50, 28, "#5ee7ff", 1);
+      }
+      if (wt === "dagger") {
+        p.line(42, 32, 49, 31, RAMP.metal[2], 0, 2);
+        p.line(42, 31, 49, 30, RAMP.metal[3]);
+        p.line(41, 29, 41, 35, RAMP.gold[2]);
+        p.line(18, 40, 12, 48, RAMP.metal[2], 0, 2);
+      }
     }
     if (pose === "cast") {
       p.poly([[27, 25 + b], [31, 25 + b], [41, 27 + b], [40, 31 + b]], RAMP.tunic);
@@ -1152,10 +1244,41 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       ART.ch[k] = sheetOf(CHARS[k]);
       ART.por[k] = paintBust(CHARS[k]);
     }
-    ART.hb = { idle: [paintHeroBattle("idle", 0), paintHeroBattle("idle", 1)], atk: paintHeroBattle("atk", 0), cast: paintHeroBattle("cast", 0) };
-    for (const k of ["atk", "cast"]) ART.hb[k + "W"] = tint(ART.hb[k], "#ffffff", 1);
-    ART.hb.idleW = tint(ART.hb.idle[0], "#ffffff", 1);
-    ART.hb.ghost = tint(ART.hb.atk, "#5ee7ff", 0.85);
+    ART.hbT = {};
+    for (const wt of ["sword", "spear", "bow", "staff", "dagger"]) {
+      const o = { idle: [paintHeroBattle("idle", 0, wt), paintHeroBattle("idle", 1, wt)], atk: paintHeroBattle("atk", 0, wt), cast: paintHeroBattle("cast", 0, wt) };
+      for (const k of ["atk", "cast"]) o[k + "W"] = tint(o[k], "#ffffff", 1);
+      o.idleW = tint(o.idle[0], "#ffffff", 1);
+      o.ghost = tint(o.atk, "#5ee7ff", 0.85);
+      ART.hbT[wt] = o;
+    }
+    ART.hb = ART.hbT.sword;
+  }, gearFx = function() {
+    const f = {};
+    for (const sl in G.eq) {
+      const it = ITEMS[G.eq[sl]];
+      if (it && it.fx) for (const k in it.fx) f[k] = (f[k] || 0) + it.fx[k];
+      if (it && it.res) f["res_" + it.res] = 1;
+    }
+    return f;
+  }, iname = function(k) {
+    const it = ITEMS[k];
+    return '<span class="r-'.concat(it.r || "common", '">').concat(it.n, "</span>");
+  }, itag = function(k) {
+    const it = ITEMS[k];
+    if (!it.r) return "Item kunci";
+    return RARN[it.r] + " \xB7 " + (it.type === "eq" ? it.wt ? WTN[it.wt] : SLOTN[it.slot] : it.type === "mat" ? "Material" : "Konsumabel");
+  }, istats = function(k) {
+    const it = ITEMS[k], o = [];
+    for (const s in it.st || {}) o.push("".concat(s.toUpperCase(), " ").concat(it.st[s] > 0 ? "+" : "").concat(it.st[s]));
+    for (const f in it.fx || {}) o.push(FXN[f](it.fx[f]));
+    if (it.res === "poison") o.push("Kebal Poison");
+    if (it.res === "all") o.push("Kebal semua status");
+    return o.join(", ");
+  }, idesc = function(k) {
+    const it = ITEMS[k];
+    const s = istats(k);
+    return '<span class="r-'.concat(it.r || "common", '">').concat(itag(k).toUpperCase(), "</span>").concat(s ? " \xB7 " + s : "", "<br>").concat(it.d);
   }, newGame = function() {
     G = {
       v: 1,
@@ -1179,6 +1302,8 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     const p = G.p, l = p.lv - 1;
     const s = { hp: 120 + l * 14, mp: 40 + l * 5, atk: 15 + l * 2, def: 10 + Math.floor(l * 1.5), spd: 12 + l };
     if (p.path) for (const k in PATHS[p.path].st) s[k] += PATHS[p.path].st[k];
+    s.hp += p.bhp || 0;
+    s.mp += p.bmp || 0;
     for (const sl in G.eq) {
       const it = ITEMS[G.eq[sl]];
       if (it) for (const k in it.st) s[k] += it.st[k];
@@ -1311,7 +1436,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     blockR(m, 60, 20, 3, 1);
     prop(m, "shrine", 31, 4, { bw: 2, bh: 2, shrine: 1 });
     m.lights.push({ x: 32 * T, y: 4 * T, r: 150, c: "94,231,255", shrine: 1 });
-    m.chests = [{ id: "fc1", x: 6, y: 35, items: { locket: 1 }, gold: 30 }, { id: "fc2", x: 29, y: 41, items: { moss: 1 } }, { id: "fc3", x: 52, y: 7, items: { circlet: 1, hipotion: 1 } }];
+    m.chests = [{ id: "fc1", x: 6, y: 35, items: { locket: 1 }, gold: 30 }, { id: "fc2", x: 29, y: 41, items: { moss: 1 } }, { id: "fc3", x: 52, y: 7, items: { circlet: 1, hipotion: 1 } }, { id: "fc4", x: 24, y: 22, items: { thornbow: 1, breaker: 2 } }, { id: "fc5", x: 48, y: 10, items: { sagestaff: 1, manacrystal: 1 } }];
     m.picks = [["g1", 49, 6, "glowcap"], ["g2", 53, 10, "glowcap"], ["g3", 9, 38, "glowcap"], ["g4", 26, 39, "glowcap"], ["g5", 29, 5, "glowcap"], ["h1", 14, 26, "herb"], ["h2", 20, 31, "herb"], ["h3", 44, 14, "herb"], ["h4", 24, 8, "herb"], ["h5", 46, 22, "herb"]].map(([id, x, y, it]) => ({ id, x, y, it }));
     for (const c of m.chests) {
       if (m.get(c.x, c.y) === 6) m.set(c.x, c.y, 0);
@@ -1356,8 +1481,8 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       prop(m, "torch", x, y);
       m.lights.push({ x: x * T + 16, y: y * T + 20, r: 120, c: "255,150,70", flick: 1 });
     });
-    m.chests = [{ id: "dc1", x: 3, y: 10, items: { wblade: 1 } }, { id: "dc2", x: 28, y: 13, items: { hipotion: 2, ether: 2, flask: 2 } }];
-    for (const c of m.chests) blockR(m, c.x, c.y, 1, 1);
+    m.chests = [{ id: "dc1", x: 3, y: 10, items: { wblade: 1 } }, { id: "dc2", x: 28, y: 13, items: { hipotion: 2, ether: 2, flask: 2 } }, { id: "dc3", x: 25, y: 21, items: { frostfang: 1, manaseed: 1 } }, { id: "dc4", x: 7, y: 10, items: { elderbark: 1, starbow: 1 } }, { id: "dc5", x: 15, y: 8, need: "boss", items: { lance: 1, liorabow: 1, bloodfang: 1, sagecrown: 1, vampfang: 1, berserk: 1 }, gold: 500 }];
+    for (const c of m.chests) if (!c.need) blockR(m, c.x, c.y, 1, 1);
     m.picks = [["g6", 25, 16, "glowcap"], ["h6", 7, 24, "herb"]].map(([id, x, y, it]) => ({ id, x, y, it }));
     m.boss = { x: 15.5, y: 5 };
     blockR(m, 14, 3, 4, 3);
@@ -1842,6 +1967,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     if (t === 4 || t === 6 || t === 8) return true;
     if (t === 9) return !G.flags.veil;
     if (MAP.block.has(ty * MAP.w + tx)) return true;
+    if (MAP.chests.some((c) => c.need && G.flags[c.need] && c.x === tx && c.y === ty)) return true;
     if (npcAt(tx, ty)) return true;
     if (bossTile(tx, ty)) return true;
     return false;
@@ -1870,7 +1996,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     var _a;
     const n = npcAt(tx, ty);
     if (n) return { type: "npc", n, label: "Bicara", x: n.x * T + 16, y: n.y * T - 34, cx: n.x * T + 16, cy: n.y * T + 16 };
-    const c = MAP.chests.find((c2) => c2.x === tx && c2.y === ty);
+    const c = MAP.chests.find((c2) => c2.x === tx && c2.y === ty && (!c2.need || G.flags[c2.need]));
     if (c && !G.opened[c.id]) return { type: "chest", c, label: "Buka", x: c.x * T + 16, y: c.y * T - 6, cx: c.x * T + 16, cy: c.y * T + 16 };
     if (bossTile(tx, ty)) return { type: "boss", label: "Hadapi", x: 16 * T, y: 2 * T, cx: 16 * T, cy: 5 * T };
     const p = MAP.props.find((p2) => {
@@ -2217,6 +2343,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       }
     }
     for (const c of MAP.chests) {
+      if (c.need && !G.flags[c.need]) continue;
       const o = G.opened[c.id] ? 1 : 0;
       ds.push({ y: (c.y + 1) * T - 2, f: () => {
         shadow(c.x * T + 16 - cx, (c.y + 1) * T - 5 - cy, 15, 4);
@@ -2506,7 +2633,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         }
         const it = items[+b.dataset.k];
         if (wide) {
-          e.querySelector(".cdesc").textContent = it.desc || "";
+          e.querySelector(".cdesc").innerHTML = it.desc || "";
         } else $("bhint").textContent = it.desc || "";
         if (o.onSel) o.onSel(it);
       } });
@@ -2590,8 +2717,25 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     return Object.entries(it.st).map(([k, v]) => "".concat(k.toUpperCase(), " +").concat(v)).join(", ");
   }, useItemField = function(id) {
     const it = ITEMS[id], st = stats();
+    if (it.auto) return toast(it.n + " bekerja otomatis saat kamu tumbang.");
     if (it.battle) return toast("Hanya bisa dipakai saat battle.");
-    if (it.heal) {
+    if (it.seed) {
+      if (it.seed === "mp") G.p.bmp = (G.p.bmp || 0) + 10;
+      else G.p.bhp = (G.p.bhp || 0) + 20;
+      const s2 = stats();
+      if (it.seed === "mp") G.p.mp = s2.mp;
+      else G.p.hp = s2.hp;
+      addItem(id, -1);
+      AU.sfx("lvup");
+      toast(it.seed === "mp" ? "MP maksimum +10 permanen!" : "HP maksimum +20 permanen!");
+      hudSig = "";
+      return;
+    }
+    if (it.heal && it.mp) {
+      if (G.p.hp >= st.hp && G.p.mp >= st.mp) return toast("HP dan MP sudah penuh.");
+      G.p.hp = st.hp;
+      G.p.mp = st.mp;
+    } else if (it.heal) {
       if (G.p.hp >= st.hp) return toast("HP sudah penuh.");
       G.p.hp = Math.min(st.hp, G.p.hp + Math.round(it.heal * (G.p.path === "explorer" ? 1.4 : 1)));
     } else if (it.mp) {
@@ -2617,16 +2761,28 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       let body = "";
       if (tab === 0) {
         const p = G.p;
-        body = '<div class="grid2"><div>'.concat(stLine("Nama", p.name)).concat(stLine("Level", p.lv)).concat(stLine("EXP", p.exp + " / " + expNext(p.lv))).concat(stLine("HP", G.p.hp + " / " + st.hp)).concat(stLine("MP", G.p.mp + " / " + st.mp)).concat(stLine("Jalur", p.path ? PATHS[p.path].n : "\u2014 (dipilih di Lv 3)")).concat(stLine("Waktu main", Math.floor(G.time / 60) + " menit"), "</div>\n   <div>").concat(stLine("ATK", st.atk)).concat(stLine("DEF", st.def)).concat(stLine("SPD", st.spd)).concat(stLine("Resonansi", (p.res || 0) + "%")).concat(stLine("Gold", G.gold)).concat(stLine("Spesialisasi", "Adaptability")).concat(stLine("Memory Core", G.flags.mem1 ? G.flags.boss ? "2 fragmen" : "1 fragmen" : G.flags.core ? "Kosong" : "\u2014"), "</div></div>");
+        body = '<div class="grid2"><div>'.concat(stLine("Nama", p.name)).concat(stLine("Level", p.lv)).concat(stLine("EXP", p.exp + " / " + expNext(p.lv))).concat(stLine("HP", G.p.hp + " / " + st.hp)).concat(stLine("MP", G.p.mp + " / " + st.mp)).concat(stLine("Jalur", p.path ? PATHS[p.path].n : "\u2014 (dipilih di Lv 3)")).concat(stLine("Waktu main", Math.floor(G.time / 60) + " menit"), "</div>\n   <div>").concat(stLine("ATK", st.atk)).concat(stLine("DEF", st.def)).concat(stLine("SPD", st.spd)).concat(stLine("Resonansi", (p.res || 0) + "%")).concat(stLine("Gold", G.gold)).concat(stLine("Senjata", G.eq.weapon ? WTN[ITEMS[G.eq.weapon].wt] : "\u2014")).concat(stLine("Memory Core", G.flags.mem1 ? G.flags.boss ? "2 fragmen" : "1 fragmen" : G.flags.core ? "Kosong" : "\u2014"), '</div></div><div class="desc">Efek perlengkapan: <b style="color:#fff">').concat((() => {
+          const f = gearFx(), o = [];
+          for (const k in f) {
+            if (FXN[k]) o.push(FXN[k](f[k]));
+          }
+          if (f.res_poison) o.push("Kebal Poison");
+          if (f.res_all) o.push("Kebal semua status");
+          return o.join(" \xB7 ") || "\u2014";
+        })(), "</b></div>");
       }
       if (tab === 1) {
-        const ks = Object.keys(G.inv).filter((k) => ITEMS[k].type !== "eq");
-        body = '<div class="scrl" style="max-height:290px">'.concat(ks.length ? ks.map((k) => '<button class="opt'.concat(ITEMS[k].type !== "use" ? " " : "", '" data-u="').concat(k, '">').concat(ITEMS[k].n, "<small>\xD7").concat(G.inv[k], "</small></button>")).join("") : '<div class="desc">Tas kosong.</div>', '</div><div class="desc" id="mdesc"></div>');
+        const RO = { legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 }, TO = { use: 0, mat: 1, key: 2 };
+        const ks = Object.keys(G.inv).filter((k) => ITEMS[k].type !== "eq").sort((a, b) => {
+          var _a, _b;
+          return TO[ITEMS[a].type] - TO[ITEMS[b].type] || ((_a = RO[ITEMS[a].r]) != null ? _a : 5) - ((_b = RO[ITEMS[b].r]) != null ? _b : 5);
+        });
+        body = '<div class="scrl" style="max-height:290px">'.concat(ks.length ? ks.map((k) => '<button class="opt" data-u="'.concat(k, '">').concat(iname(k), "<small>").concat(itag(k).split(" \xB7 ")[0], " \xB7 \xD7").concat(G.inv[k], "</small></button>")).join("") : '<div class="desc">Tas kosong.</div>', '</div><div class="desc" id="mdesc"></div>');
       }
       if (tab === 2) {
         body = Object.keys(SLOTN).map((s) => {
           const it = ITEMS[G.eq[s]];
-          return '<button class="opt" data-s="'.concat(s, '">').concat(SLOTN[s], "<small>").concat(it ? '<span class="r-'.concat(it.r, '">').concat(it.n, "</span>") : "\u2014 kosong \u2014", "</small></button>");
+          return '<button class="opt" data-s="'.concat(s, '">').concat(SLOTN[s], "<small>").concat(it ? iname(G.eq[s]) : "\u2014 kosong \u2014", "</small></button>");
         }).join("") + '<div class="desc" id="mdesc"></div>' + '<div class="grid2" style="margin-top:6px"><div>'.concat(stLine("ATK", st.atk)).concat(stLine("DEF", st.def), "</div><div>").concat(stLine("SPD", st.spd)).concat(stLine("HP / MP maks", st.hp + " / " + st.mp), "</div></div>");
       }
       if (tab === 3) {
@@ -2659,16 +2815,15 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       e.querySelectorAll("[data-s]").forEach((b) => b.onclick = async () => {
         const s = b.dataset.s;
         const own = Object.keys(G.inv).filter((k) => ITEMS[k].type === "eq" && ITEMS[k].slot === s);
-        const items = own.map((k) => ({ label: '<span class="r-'.concat(ITEMS[k].r, '">').concat(ITEMS[k].n, "</span>"), sub: eqStats(ITEMS[k]), val: k, desc: ITEMS[k].d }));
+        const RO = { legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 };
+        own.sort((a, b2) => RO[ITEMS[a].r] - RO[ITEMS[b2].r]);
+        const items = own.map((k) => ({ label: iname(k), sub: RARN[ITEMS[k].r], val: k, desc: idesc(k) + compareEq(k) }));
         if (G.eq[s]) items.push({ label: "Lepas", val: "__none" });
         if (!items.length) {
           toast("Belum punya " + SLOTN[s] + " lain.");
           return;
         }
-        const v = await choose("Pilih " + SLOTN[s], items, { cls: "win panel", style: "left:330px;top:120px;width:380px", onSel: (it) => {
-          const d = e.querySelector("#mdesc");
-          if (d) d.textContent = it.desc || "";
-        } });
+        const v = await choose("Pilih " + SLOTN[s], items, { cls: "win panel", style: "left:300px;top:70px;width:440px" });
         if (v) {
           if (G.eq[s]) addItem(G.eq[s]);
           if (v === "__none") G.eq[s] = null;
@@ -2733,13 +2888,13 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         const d = e.querySelector("#mdesc");
         if (!d || !b) return;
         const k = b.dataset.u || b.dataset.k, s = b.dataset.s;
-        if (k && ITEMS[k]) d.textContent = ITEMS[k].d;
+        if (k && ITEMS[k]) d.innerHTML = idesc(k);
         else if (k) {
           const sk = SKILLS.find((x) => x.id === k);
           if (sk) d.textContent = sk.d;
         } else if (s) {
           const it = ITEMS[G.eq[s]];
-          d.innerHTML = it ? '<span class="r-'.concat(it.r, '">').concat(it.r.toUpperCase(), "</span> \xB7 ").concat(eqStats(it), "<br>").concat(it.d) : "Slot kosong.";
+          d.innerHTML = it ? idesc(G.eq[s]) : "Slot kosong.";
         }
       };
       UI.refresh(L);
@@ -2784,7 +2939,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         g.fillRect(((_a = p.bx) != null ? _a : p.x) * s, ((_b = p.by) != null ? _b : p.y) * s, p.bw * s, (p.bh || 1) * s);
       }
     }
-    for (const ch of MAP.chests) if (!G.opened[ch.id]) {
+    for (const ch of MAP.chests) if (!G.opened[ch.id] && (!ch.need || G.flags[ch.need])) {
       g.fillStyle = "#ffd166";
       g.fillRect(ch.x * s + 1, ch.y * s + 1, s - 2, s - 2);
     }
@@ -2820,10 +2975,10 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         return it.type === "mat" ? it.price : Math.floor((it.price || 40) / 2);
       };
       const draw = () => {
-        const list = tab === 0 ? sh.items : Object.keys(G.inv).filter((k) => ITEMS[k].type !== "key");
+        const list = tab === 0 ? sh.items.concat(G.flags.boss && sh.legend ? sh.legend : []) : Object.keys(G.inv).filter((k) => ITEMS[k].type !== "key");
         e.innerHTML = "<h3>".concat(sh.n, '</h3><div class="sub">\u25C6 ').concat(G.gold, ' Gold \xB7 \u2190/\u2192 Beli/Jual \xB7 Esc keluar</div><div class="tabs"><span class="tabb').concat(tab ? "" : " on", '" data-t="0">Beli</span><span class="tabb').concat(tab ? " on" : "", '" data-t="1">Jual</span></div>\n  <div class="scrl" style="max-height:250px">').concat(list.length ? list.map((k) => {
           const it = ITEMS[k], p = tab ? sellP(k) : it.price, dis = !tab && p > G.gold;
-          return '<button class="opt'.concat(dis ? " dis" : "", '" data-k="').concat(k, '"><span class="r-').concat(it.r || "common", '">').concat(it.n, "</span>").concat(tab ? " \xD7" + G.inv[k] : G.inv[k] ? ' <span style="color:var(--dim);font-size:13px">(punya '.concat(G.inv[k], ")</span>") : "", "<small>").concat(p, " G</small></button>");
+          return '<button class="opt'.concat(dis ? " dis" : "", '" data-k="').concat(k, '">').concat(iname(k)).concat(tab ? " \xD7" + G.inv[k] : G.inv[k] ? ' <span style="color:var(--dim);font-size:13px">(punya '.concat(G.inv[k], ")</span>") : "", "<small>").concat(p, " G</small></button>");
         }).join("") : '<div class="desc">Tidak ada yang bisa dijual.</div>', '</div><div class="desc" id="sdesc"></div>');
         e.querySelectorAll(".tabb").forEach((b) => b.onclick = () => {
           tab = +b.dataset.t;
@@ -2862,12 +3017,21 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
           const d = e.querySelector("#sdesc");
           if (d && b) {
             const it = ITEMS[b.dataset.k];
-            d.innerHTML = (it.type === "eq" ? '<span class="r-'.concat(it.r, '">').concat(it.r.toUpperCase(), "</span> \xB7 ").concat(SLOTN[it.slot], " \xB7 ").concat(eqStats(it), "<br>") : "") + it.d;
+            d.innerHTML = idesc(b.dataset.k) + (it.type === "eq" ? compareEq(b.dataset.k) : "");
           }
         }
       });
       draw();
     });
+  }, compareEq = function(k) {
+    const it = ITEMS[k], cur = G.eq[it.slot];
+    if (cur === k) return '<br><b style="color:#7dff9b">Sedang dipakai.</b>';
+    const a = ITEMS[cur] && ITEMS[cur].st || {}, b = it.st, o = [];
+    for (const s of ["atk", "def", "spd", "hp", "mp"]) {
+      const d = (b[s] || 0) - (a[s] || 0);
+      if (d) o.push('<span style="color:'.concat(d > 0 ? "#7dff9b" : "#ff8a8a", '">').concat(s.toUpperCase(), " ").concat(d > 0 ? "+" : "").concat(d, "</span>"));
+    }
+    return o.length ? "<br>Dibanding yang dipakai: " + o.join(" ") : "";
   }, tween = function(o, k, to, ms, ease) {
     ease = ease || ((t) => 1 - Math.pow(1 - t, 3));
     return new Promise((r) => {
@@ -2913,7 +3077,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       spd: e.spd + (veil ? 2 : 0),
       exp: Math.round(e.exp * m * (veil ? 1.25 : 1)),
       gold: Math.round(e.gold * m),
-      drop: e.drop,
+      drop: veil && !e.boss ? e.drop.concat([["veilshard", 0.3], ["manacrystal", 0.08], ["phoenix", 0.015], ["liorabow", 8e-3], ["bloodfang", 0.01], ["vampfang", 0.01]]) : e.drop,
       acts: e.acts,
       status: {},
       x: pos[i][0],
@@ -2954,9 +3118,12 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     let D = effDef(d);
     if (kind === "arc") D *= 0.5;
     if (kind === "true") D = 0;
+    const fx = a.isHero ? a.fx : {};
+    D *= 1 - (fx.pierce || 0) / 100;
     let dmg = Math.max(1, effAtk(a) - D) * mult * rnd(0.9, 1.1);
     if (a.isHero && kind === "arc" && G.p.path === "arcanist") dmg *= 1.25;
-    const crit = Math.random() < (a.isHero ? 0.1 : 0.06);
+    if (a.isHero && kind === "arc") dmg *= 1 + (fx.arcane || 0) / 100;
+    const crit = Math.random() < (a.isHero ? 0.1 + (fx.crit || 0) / 100 : 0.06);
     if (crit) dmg *= 1.5;
     if (d.defend) dmg *= 0.5;
     if (d.isHero && d.status.guard) dmg *= 0.9;
@@ -3020,6 +3187,10 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     if (r.crit) bfx({ t: "tag", x: p.x, y: p.y - 70, txt: "CRITICAL!", c: "#ffd166", life: 0.9 });
   }, inflict = function(u, k, t, ch) {
     if (Math.random() > ch) return false;
+    if (u.isHero && u.fx.res_all && ["burn", "poison", "freeze", "stun", "weak"].includes(k)) {
+      blog("Aegis menolak " + STN[k] + "!", "c");
+      return false;
+    }
     if (u.isHero && k === "poison" && ITEMS[G.eq.armor] && ITEMS[G.eq.armor].res === "poison") {
       blog("Mossweave Vest menahan racun!", "c");
       return false;
@@ -3031,7 +3202,49 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     bfx({ t: "tag", x: p.x, y: p.y - 50, txt: STN[k].toUpperCase(), c: { burn: "#ff9a3a", poison: "#c88aff", freeze: "#bff0ff", stun: "#fff3a8", weak: "#ff8a8a" }[k] || "#fff", life: 0.9 });
     updBUI();
     return true;
+  }, heroOnHit = function(t, dmg) {
+    const fx = HB.fx;
+    if (fx.lifesteal && HB.hp > 0) {
+      const v = Math.max(1, Math.round(dmg * fx.lifesteal / 100));
+      if (HB.hp < HB.max) {
+        HB.hp = Math.min(HB.max, HB.hp + v);
+        num(HB, "+" + v, "#7dff9b");
+        const p = hpt(t), h = hpt(HB);
+        for (let i = 0; i < 10; i++) addP({ world: 0, x: p.x + rnd(-10, 10), y: p.y + rnd(-10, 10), vx: (h.x - p.x) * rnd(1.6, 2.4), vy: (h.y - p.y) * rnd(1.6, 2.4), life: 0.45, max: 0.45, s: 3, c: "#ff4a6a", kind: "streak" });
+        updBUI();
+      }
+    }
+    if (t.hp > 0) {
+      if (fx.burn) inflict(t, "burn", 3, fx.burn / 100);
+      if (fx.poison) inflict(t, "poison", 3, fx.poison / 100);
+      if (fx.freeze && !t.status.freeze) inflict(t, "freeze", 2, fx.freeze / 100);
+    }
+  }, tryRevive = function() {
+    if (HB.hp > 0) return false;
+    let pct = 0, src = "";
+    if (HB.fx.revive && !B.revUsed) {
+      B.revUsed = 1;
+      pct = HB.fx.revive;
+      src = "Phoenix Charm";
+    } else if (has("phoenix")) {
+      addItem("phoenix", -1);
+      pct = 50;
+      src = "Phoenix Feather";
+    }
+    if (!pct) return false;
+    HB.hp = Math.round(HB.max * pct / 100);
+    for (const k of ["burn", "poison", "freeze", "stun", "weak"]) delete HB.status[k];
+    blog(src + " membangkitkanmu!", "g");
+    AU.sfx("lvup");
+    flash(0.5, "255,200,120");
+    bfx({ t: "pillar", x: HB.x, y: HB.y, c: "255,170,80", w: 70, life: 1.2 });
+    bfx({ t: "ring", x: HB.x, y: HB.y - 60, c: "#ffb050", life: 0.8, big: 1 });
+    for (let i = 0; i < 40; i++) addP({ world: 0, x: HB.x + rnd(-50, 50), y: HB.y - rnd(0, 40), vx: rnd(-30, 30), vy: rnd(-220, -80), life: rnd(0.6, 1.2), max: 1.2, s: rnd(2, 4) | 0, c: pick(["#ffb050", "#ffe08a", "#ff6a2a"]), glow: 1 });
+    num(HB, "REVIVE", "#ffd166", 1);
+    updBUI();
+    return true;
   }, checkEnd = function() {
+    if (HB.hp <= 0 && !B.fled) tryRevive();
     if (B.fled) {
       B.over = 1;
       B.res = "flee";
@@ -3089,8 +3302,10 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     if (u.isHero) {
       const bob2 = Math.sin(time * 3) * 1.5;
       if (u.castT > 0) u.castT -= dt;
-      const pose = Math.abs(u.ox) > 6 ? "atk" : u.castT > 0 ? "cast" : "idle";
-      const img = pose === "idle" ? ART.hb.idle[Math.floor(time * 2.2) % 2] : ART.hb[pose], wi = pose === "idle" ? ART.hb.idleW : ART.hb[pose + "W"], x2 = u.x + u.ox - 65, y2 = u.y + u.oy - 162 + bob2;
+      if (u.atkT > 0) u.atkT -= dt;
+      const HBA = ART.hbT[u.wt] || ART.hb;
+      const pose = Math.abs(u.ox) > 6 || u.atkT > 0 ? "atk" : u.castT > 0 ? "cast" : "idle";
+      const img = pose === "idle" ? HBA.idle[Math.floor(time * 2.2) % 2] : HBA[pose], wi = pose === "idle" ? HBA.idleW : HBA[pose + "W"], x2 = u.x + u.ox - 65, y2 = u.y + u.oy - 162 + bob2;
       if (Math.abs(u.ox - u.pox) > 9) B.ghosts.push({ x: u.pox, y: u.y - 162 + bob2, life: 0.22 });
       u.pox = u.ox;
       shadow(u.x + u.ox, u.y + 2, 50, 10, 0.4 * u.alpha);
@@ -3207,6 +3422,8 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     if (s.poison && Math.random() < dt * 9) addP({ world: 0, x: cx + rnd(-w * 0.3, w * 0.3), y: top + u.rh * rnd(0.3, 0.8), vx: rnd(-6, 6), vy: rnd(-50, -20), life: rnd(0.6, 1), max: 1, s: rnd(2, 5), c: pick(["#c88aff", "#8a4ad8"]), kind: "bub" });
     if (s.freeze && Math.random() < dt * 8) addP({ world: 0, x: cx + rnd(-w * 0.4, w * 0.4), y: top + rnd(0, u.rh), vx: 0, vy: -10, life: 0.6, max: 0.6, s: 4, c: "#ffffff", kind: "star" });
     if (s.weak && Math.random() < dt * 5) addP({ world: 0, x: cx + rnd(-w * 0.3, w * 0.3), y: top + 10, vx: 0, vy: 40, life: 0.7, max: 0.7, s: 3, c: "#ff6a6a" });
+    if (s.brk && Math.random() < dt * 6) addP({ world: 0, x: cx + rnd(-w * 0.35, w * 0.35), y: top + u.rh * rnd(0.2, 0.8), vx: rnd(-30, 30), vy: rnd(10, 60), g: 200, life: 0.6, max: 0.6, s: 3, c: pick(["#9aff6a", "#c8c8c8"]) });
+    if (s.atkup && Math.random() < dt * 10) addP({ world: 0, x: cx + rnd(-w * 0.35, w * 0.35), y: u.y - rnd(0, 20), vx: 0, vy: rnd(-140, -60), life: 0.5, max: 0.5, s: 2, c: "#ff7a5a", kind: "streak" });
     if (s.stun) {
       for (let i = 0; i < 3; i++) {
         const a = time * 4 + i * 2.1;
@@ -3256,6 +3473,19 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
           ctx.stroke();
         }
         ctx.restore();
+        ctx.globalAlpha = 1;
+      } else if (f.t === "thrust") {
+        const g = Math.min(1, k * 5);
+        ctx.strokeStyle = f.c;
+        ctx.lineCap = "round";
+        for (const [lw, al] of [[14, 0.25], [6, 0.6], [2, 1]]) {
+          ctx.globalAlpha = al * (1 - k);
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(f.x - 110, f.y);
+          ctx.lineTo(f.x - 110 + 170 * g, f.y);
+          ctx.stroke();
+        }
         ctx.globalAlpha = 1;
       } else if (f.t === "claw") {
         ctx.strokeStyle = f.c;
@@ -3398,7 +3628,26 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         if (k < 0.2 && Math.random() < 0.5) smoke(f.x + rnd(-60, 60), f.y, "#3a3040", 1, 0, 8);
       } else if (f.t === "proj") {
         const x = lerp(f.x0, f.x1, k), y = lerp(f.y0, f.y1, k) - Math.sin(k * Math.PI) * f.arc;
-        if (f.kind === "thorn") {
+        if (f.kind === "arrow") {
+          ctx.globalCompositeOperation = "source-over";
+          const an = Math.atan2(f.y1 - f.y0 - Math.cos(k * Math.PI) * f.arc * Math.PI, f.x1 - f.x0);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(an);
+          ctx.fillStyle = "#8a5a2a";
+          ctx.fillRect(-18, -1, 24, 2);
+          ctx.fillStyle = "#e8f0ff";
+          ctx.beginPath();
+          ctx.moveTo(12, 0);
+          ctx.lineTo(5, -4);
+          ctx.lineTo(5, 4);
+          ctx.fill();
+          ctx.fillStyle = "#ff6a6a";
+          ctx.fillRect(-20, -3, 5, 2);
+          ctx.fillRect(-20, 1, 5, 2);
+          ctx.restore();
+          addP({ world: 0, x, y, vx: 0, vy: 0, life: 0.15, max: 0.15, s: 2, c: "#fff3c8", glow: 1 });
+        } else if (f.kind === "thorn") {
           ctx.globalCompositeOperation = "source-over";
           const an = Math.atan2(f.y1 - f.y0, f.x1 - f.x0);
           ctx.save();
@@ -3585,7 +3834,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       }
       ctx.globalAlpha = gh.life / 0.22 * 0.45;
       ctx.globalCompositeOperation = "lighter";
-      ctx.drawImage(ART.hb.ghost, HB.x + gh.x - 65, gh.y, 130, 165);
+      ctx.drawImage((ART.hbT[HB.wt] || ART.hb).ghost, HB.x + gh.x - 65, gh.y, 130, 165);
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
     }
@@ -3610,7 +3859,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       ctx.translate(W / 2, H / 2);
       ctx.scale(z, z);
       ctx.translate(-camX, -camY);
-      ctx.drawImage(ART.hb.atkW, HB.x + HB.ox - 65, HB.y - 162, 130, 165);
+      ctx.drawImage((ART.hbT[HB.wt] || ART.hb).atkW, HB.x + HB.ox - 65, HB.y - 162, 130, 165);
       const u = B.impactU;
       if (u && u.rw) ctx.drawImage(u.white, u.rx, u.ry, u.rw, u.rh);
       ctx.restore();
@@ -4220,32 +4469,75 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     pip: { c: { hair: RAMP.hairO, top: RAMP.yellow, pants: RAMP.blue, boot: RAMP.brown }, hs: "messy", child: 1, eye: "#3a6ac8", bg: "#5a4a1a" }
   };
   const ITEMS = {
-    potion: { n: "Potion", type: "use", price: 15, heal: 60, d: "Memulihkan 60 HP." },
-    hipotion: { n: "Hi-Potion", type: "use", price: 40, heal: 150, d: "Memulihkan 150 HP." },
-    ether: { n: "Ether", type: "use", price: 30, mp: 25, d: "Memulihkan 25 MP." },
-    antidote: { n: "Antidote", type: "use", price: 12, cure: 1, d: "Menghapus Burn, Poison, Freeze, Stun, dan Weakness." },
-    herb: { n: "Healing Herb", type: "use", price: 6, heal: 35, d: "Herba hutan. Memulihkan 35 HP." },
-    smoke: { n: "Smoke Bomb", type: "use", price: 20, battle: 1, escape: 1, d: "Pasti kabur dari battle biasa." },
-    flask: { n: "Fire Flask", type: "use", price: 35, battle: 1, dmg: 40, burn: 1, d: "Lempar api ke musuh: 40 damage + Burn." },
-    glowcap: { n: "Glowcap", type: "mat", price: 8, d: "Jamur bercahaya dari hutan. Dicari Sela." },
-    gel: { n: "Slime Gel", type: "mat", price: 5, d: "Gel kebiruan dari Veil Slime. Bisa dijual." },
-    fang: { n: "Wolf Fang", type: "mat", price: 9, d: "Taring tajam Thornwolf. Bisa dijual." },
-    ember: { n: "Ember Core", type: "mat", price: 12, d: "Sisa api Ember Wisp yang masih hangat." },
-    shell: { n: "Moss Shell", type: "mat", price: 14, d: "Cangkang berlumut Moss Beetle." },
+    potion: { n: "Potion", type: "use", r: "common", price: 15, heal: 60, d: "Memulihkan 60 HP." },
+    herb: { n: "Healing Herb", type: "use", r: "common", price: 6, heal: 35, d: "Herba hutan. Memulihkan 35 HP." },
+    antidote: { n: "Antidote", type: "use", r: "common", price: 12, cure: 1, d: "Menghapus Burn, Poison, Freeze, Stun, dan Weakness." },
+    smoke: { n: "Smoke Bomb", type: "use", r: "common", price: 20, battle: 1, escape: 1, d: "Pasti kabur dari battle biasa." },
+    hipotion: { n: "Hi-Potion", type: "use", r: "uncommon", price: 40, heal: 150, d: "Memulihkan 150 HP." },
+    ether: { n: "Ether", type: "use", r: "uncommon", price: 30, mp: 25, d: "Memulihkan 25 MP." },
+    flask: { n: "Fire Flask", type: "use", r: "uncommon", price: 35, battle: 1, dmg: 40, burn: 1, d: "Lempar api ke musuh: 40 damage + Burn." },
+    breaker: { n: "Armor Breaker", type: "use", r: "uncommon", price: 45, battle: 1, brk: 1, d: "Cairan korosif. DEF musuh \u221240% selama 3 giliran." },
+    tonic: { n: "Power Tonic", type: "use", r: "uncommon", price: 50, battle: 1, atkup: 1, d: "ATK +30% selama 3 giliran." },
+    ironskin: { n: "Ironskin Draught", type: "use", r: "uncommon", price: 50, battle: 1, guard: 1, d: "Kulit sekeras besi: DEF +60% selama 3 giliran." },
+    manacrystal: { n: "Mana Crystal", type: "use", r: "rare", price: 90, mp: 60, d: "Kristal biru murni. Memulihkan 60 MP." },
+    manaseed: { n: "Mana Seed", type: "use", r: "rare", price: 180, seed: "mp", d: "Menambah MP maksimum +10 secara permanen." },
+    vitalseed: { n: "Vital Seed", type: "use", r: "rare", price: 180, seed: "hp", d: "Menambah HP maksimum +20 secara permanen." },
+    elixir: { n: "Elixir", type: "use", r: "epic", price: 400, heal: 9999, mp: 999, d: "Memulihkan seluruh HP dan MP." },
+    phoenix: { n: "Phoenix Feather", type: "use", r: "legendary", price: 650, auto: 1, d: "Otomatis: saat HP habis, bangkit dengan 50% HP. Habis sekali pakai." },
+    glowcap: { n: "Glowcap", type: "mat", r: "common", price: 8, d: "Jamur bercahaya dari hutan. Dicari Sela." },
+    gel: { n: "Slime Gel", type: "mat", r: "common", price: 5, d: "Gel kebiruan dari Veil Slime. Bisa dijual." },
+    fang: { n: "Wolf Fang", type: "mat", r: "common", price: 9, d: "Taring tajam Thornwolf. Bisa dijual." },
+    ember: { n: "Ember Core", type: "mat", r: "uncommon", price: 12, d: "Sisa api Ember Wisp yang masih hangat." },
+    shell: { n: "Moss Shell", type: "mat", r: "uncommon", price: 14, d: "Cangkang berlumut Moss Beetle." },
+    veilshard: { n: "Veil Shard", type: "mat", r: "rare", price: 60, d: "Pecahan kabut ungu yang membeku. Dijual mahal." },
     locket: { n: "Liontin Pip", type: "key", d: "Liontin perak milik Pip. Di dalamnya ada lukisan kecil seorang wanita." },
-    sword0: { n: "Ancient Sword", type: "eq", slot: "weapon", r: "common", st: { atk: 4 }, d: "Pedang tua yang terasa akrab di tanganmu." },
-    saber: { n: "Iron Saber", type: "eq", slot: "weapon", r: "uncommon", st: { atk: 8 }, price: 140, d: "Saber tempaan Doran. Seimbang dan tajam." },
-    wblade: { n: "Whisperwood Blade", type: "eq", slot: "weapon", r: "rare", st: { atk: 12, spd: 2 }, d: "Bilah kayu-besi yang berbisik saat diayunkan." },
-    heart: { n: "Guardian's Heartwood", type: "eq", slot: "weapon", r: "epic", st: { atk: 17, mp: 15 }, d: "Inti kayu sang Penjaga. Berdenyut pelan." },
+    /* ---- weapons ---- */
+    sword0: { n: "Ancient Sword", type: "eq", slot: "weapon", wt: "sword", r: "common", st: { atk: 4 }, d: "Pedang tua yang terasa akrab di tanganmu." },
+    woodbow: { n: "Wooden Bow", type: "eq", slot: "weapon", wt: "bow", r: "common", st: { atk: 3, spd: 2 }, fx: { crit: 5 }, price: 60, d: "Busur latihan. Menyerang dari jauh." },
+    huntspear: { n: "Hunting Spear", type: "eq", slot: "weapon", wt: "spear", r: "common", st: { atk: 5 }, fx: { pierce: 10 }, price: 70, d: "Tombak pemburu desa." },
+    saber: { n: "Iron Saber", type: "eq", slot: "weapon", wt: "sword", r: "uncommon", st: { atk: 8 }, price: 140, d: "Saber tempaan Doran. Seimbang dan tajam." },
+    ashbow: { n: "Ash Longbow", type: "eq", slot: "weapon", wt: "bow", r: "uncommon", st: { atk: 7, spd: 3 }, fx: { crit: 8 }, price: 160, d: "Busur panjang kayu ash yang lentur." },
+    ironspear: { n: "Iron Spear", type: "eq", slot: "weapon", wt: "spear", r: "uncommon", st: { atk: 9 }, fx: { pierce: 15 }, price: 170, d: "Tombak besi yang menembus zirah." },
+    daggers: { n: "Twin Daggers", type: "eq", slot: "weapon", wt: "dagger", r: "uncommon", st: { atk: 6, spd: 5 }, fx: { crit: 10 }, price: 150, d: "Sepasang belati. Menyerang dua kali." },
+    wblade: { n: "Whisperwood Blade", type: "eq", slot: "weapon", wt: "sword", r: "rare", st: { atk: 12, spd: 2 }, d: "Bilah kayu-besi yang berbisik saat diayunkan." },
+    emberbrand: { n: "Emberbrand", type: "eq", slot: "weapon", wt: "sword", r: "rare", st: { atk: 13 }, fx: { burn: 20 }, price: 420, d: "Pedang yang selalu membara." },
+    thornbow: { n: "Thornbow", type: "eq", slot: "weapon", wt: "bow", r: "rare", st: { atk: 11, spd: 3 }, fx: { poison: 25, crit: 8 }, d: "Busur berduri. Anak panahnya beracun." },
+    trident: { n: "Wavecrest Trident", type: "eq", slot: "weapon", wt: "spear", r: "rare", st: { atk: 13 }, fx: { pierce: 20 }, price: 450, d: "Trisula bergelombang dari sungai tua." },
+    sagestaff: { n: "Sage Staff", type: "eq", slot: "weapon", wt: "staff", r: "rare", st: { atk: 8, mp: 20 }, fx: { mpRegen: 4, arcane: 15 }, d: "Tongkat bijak. Serangan dasarnya berupa sihir." },
+    heart: { n: "Guardian's Heartwood", type: "eq", slot: "weapon", wt: "staff", r: "epic", st: { atk: 17, mp: 15 }, fx: { lifesteal: 10, arcane: 10 }, d: "Inti kayu sang Penjaga. Menyerap kehidupan musuh." },
+    frostfang: { n: "Frostfang Spear", type: "eq", slot: "weapon", wt: "spear", r: "epic", st: { atk: 18 }, fx: { freeze: 15, pierce: 25 }, d: "Tombak es abadi. Bisa membekukan musuh." },
+    starbow: { n: "Starlight Bow", type: "eq", slot: "weapon", wt: "bow", r: "epic", st: { atk: 16, spd: 4 }, fx: { crit: 15 }, d: "Anak panahnya berkilau seperti bintang jatuh." },
+    bloodfang: { n: "Bloodfang Daggers", type: "eq", slot: "weapon", wt: "dagger", r: "epic", st: { atk: 14, spd: 6 }, fx: { lifesteal: 8, crit: 12 }, d: "Belati merah yang haus darah. Menyembuhkan saat menyerang." },
+    veilbreaker: { n: "Veilbreaker", type: "eq", slot: "weapon", wt: "sword", r: "legendary", st: { atk: 26, spd: 2 }, fx: { lifesteal: 15, pierce: 30, crit: 10 }, price: 1800, d: "Pedang legendaris yang mampu membelah kabut Veil." },
+    lance: { n: "Celestial Lance", type: "eq", slot: "weapon", wt: "spear", r: "legendary", st: { atk: 24, hp: 30 }, fx: { pierce: 40, regen: 5 }, d: "Tombak surgawi. Menembus hampir semua zirah dan memulihkan HP tiap giliran." },
+    liorabow: { n: "Bow of Liora", type: "eq", slot: "weapon", wt: "bow", r: "legendary", st: { atk: 22, spd: 6, mp: 20 }, fx: { crit: 20, mpRegen: 5, arcane: 20 }, d: "Busur sang penjaga terlupakan. Hanya muncul dari kabut Veil." },
+    /* ---- armor ---- */
     coat: { n: "Traveler's Coat", type: "eq", slot: "armor", r: "common", st: { def: 2 }, d: "Mantel lusuh pengembara." },
+    padded: { n: "Padded Vest", type: "eq", slot: "armor", r: "common", st: { def: 3, hp: 10 }, price: 55, d: "Rompi berlapis kain tebal." },
     leather: { n: "Leather Mail", type: "eq", slot: "armor", r: "uncommon", st: { def: 5 }, price: 100, d: "Zirah kulit yang kokoh." },
+    chain: { n: "Chain Shirt", type: "eq", slot: "armor", r: "uncommon", st: { def: 7, spd: -1 }, price: 180, d: "Zirah rantai. Kuat tapi sedikit berat." },
     moss: { n: "Mossweave Vest", type: "eq", slot: "armor", r: "rare", st: { def: 8, hp: 20 }, res: "poison", d: "Rompi tenunan lumut. Kebal Poison." },
+    knight: { n: "Knight Plate", type: "eq", slot: "armor", r: "rare", st: { def: 11, hp: 30, spd: -2 }, price: 480, d: "Zirah pelat ksatria Elyndra." },
+    elderbark: { n: "Elderbark Armor", type: "eq", slot: "armor", r: "epic", st: { def: 14, hp: 40 }, fx: { regen: 4 }, d: "Zirah kulit pohon purba. Memulihkan HP tiap giliran." },
+    aegis: { n: "Aegis of Elyndra", type: "eq", slot: "armor", r: "legendary", st: { def: 20, hp: 60 }, fx: { regen: 5 }, res: "all", price: 1600, d: "Zirah suci para penjaga. Kebal semua status buruk." },
+    /* ---- helmets ---- */
     cap: { n: "Iron Cap", type: "eq", slot: "helmet", r: "common", st: { def: 2 }, price: 50, d: "Topi besi sederhana." },
+    hood: { n: "Ranger Hood", type: "eq", slot: "helmet", r: "uncommon", st: { def: 2, spd: 2 }, fx: { crit: 5 }, price: 120, d: "Tudung pemburu. Ringan dan tajam." },
     circlet: { n: "Veilward Circlet", type: "eq", slot: "helmet", r: "rare", st: { def: 3, mp: 12 }, d: "Lingkar kepala yang menolak bisikan Veil." },
+    sagecrown: { n: "Sage Crown", type: "eq", slot: "helmet", r: "epic", st: { def: 4, mp: 25 }, fx: { mpRegen: 3 }, d: "Mahkota orang bijak. Memulihkan MP tiap giliran." },
+    dragonhelm: { n: "Dragonbone Helm", type: "eq", slot: "helmet", r: "legendary", st: { def: 8, hp: 30, atk: 4 }, price: 1400, d: "Helm dari tulang naga kuno." },
+    /* ---- accessories ---- */
     charm: { n: "Swift Charm", type: "eq", slot: "acc", r: "uncommon", st: { spd: 3 }, price: 90, d: "Jimat bulu yang membuat langkah ringan." },
-    clover: { n: "Lucky Clover", type: "eq", slot: "acc", r: "uncommon", st: { spd: 2, hp: 15 }, d: "Semanggi berdaun empat dari Pip." },
-    pendant: { n: "Veil Pendant", type: "eq", slot: "acc", r: "legendary", st: { atk: 5, def: 5, spd: 3, hp: 40, mp: 20 }, d: "Liontin yang menyimpan gema ingatan pertama." }
+    clover: { n: "Lucky Clover", type: "eq", slot: "acc", r: "uncommon", st: { spd: 2, hp: 15 }, fx: { crit: 5 }, d: "Semanggi berdaun empat dari Pip." },
+    manaring: { n: "Mana Ring", type: "eq", slot: "acc", r: "rare", st: { mp: 20 }, fx: { mpRegen: 3 }, price: 380, d: "Cincin kristal yang menampung mana." },
+    vampfang: { n: "Vampire Fang", type: "eq", slot: "acc", r: "epic", st: { atk: 3 }, fx: { lifesteal: 8 }, d: "Taring kelelawar purba. Menyerap HP saat menyerang." },
+    berserk: { n: "Berserker Band", type: "eq", slot: "acc", r: "epic", st: { atk: 8, def: -3 }, fx: { crit: 10 }, d: "Gelang amarah. ATK naik, pertahanan turun." },
+    pendant: { n: "Veil Pendant", type: "eq", slot: "acc", r: "legendary", st: { atk: 5, def: 5, spd: 3, hp: 40, mp: 20 }, d: "Liontin yang menyimpan gema ingatan pertama." },
+    phoenixcharm: { n: "Phoenix Charm", type: "eq", slot: "acc", r: "legendary", st: { hp: 20 }, fx: { revive: 30 }, d: "Sekali per battle, bangkit dengan 30% HP saat tumbang." }
   };
+  const RARN = { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" };
+  const WTN = { sword: "Pedang", spear: "Tombak", bow: "Panah", staff: "Tongkat", dagger: "Belati" };
+  const FXN = { lifesteal: (v) => "Lifesteal ".concat(v, "%"), regen: (v) => "Regen ".concat(v, "% HP/giliran"), mpRegen: (v) => "+".concat(v, " MP/giliran"), crit: (v) => "Crit +".concat(v, "%"), pierce: (v) => "Tembus DEF ".concat(v, "%"), burn: (v) => "".concat(v, "% Burn saat menyerang"), poison: (v) => "".concat(v, "% Poison saat menyerang"), freeze: (v) => "".concat(v, "% Freeze saat menyerang"), arcane: (v) => "Arcane +".concat(v, "%"), revive: (v) => "Bangkit ".concat(v, "% HP sekali/battle") };
   const SLOTN = { weapon: "Weapon", armor: "Armor", helmet: "Helmet", acc: "Accessory" };
   const SKILLS = [
     { id: "power", n: "Power Strike", lv: 1, mp: 6, mult: 1.8, kind: "phys", d: "Serangan kuat 1.8\xD7." },
@@ -4261,11 +4553,11 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     explorer: { n: "Explorer", d: "HP +30, SPD +3. Item penyembuh +40%, Escape selalu berhasil.", st: { hp: 30, spd: 3 } }
   };
   const ENEMIES = {
-    slime: { n: "Veil Slime", hp: 34, atk: 15, def: 4, spd: 6, exp: 12, gold: 6, drop: [["gel", 0.5], ["potion", 0.12]], acts: [["atk", 70], ["acid", 30]] },
-    wolf: { n: "Thornwolf", hp: 44, atk: 20, def: 7, spd: 15, exp: 18, gold: 9, drop: [["fang", 0.5], ["herb", 0.2]], acts: [["atk", 60], ["rend", 40]] },
-    wisp: { n: "Ember Wisp", hp: 32, atk: 19, def: 4, spd: 13, exp: 17, gold: 11, drop: [["ember", 0.45], ["ether", 0.1]], acts: [["atk", 45], ["emb", 55]], glow: "#ff9a3a" },
-    beetle: { n: "Moss Beetle", hp: 62, atk: 19, def: 15, spd: 5, exp: 24, gold: 13, drop: [["shell", 0.5], ["antidote", 0.2]], acts: [["atk", 55], ["harden", 25], ["bash", 20]] },
-    guardian: { n: "Forest Guardian", hp: 420, atk: 34, def: 14, spd: 10, exp: 220, gold: 200, boss: 1, drop: [["heart", 1]] }
+    slime: { n: "Veil Slime", hp: 34, atk: 15, def: 4, spd: 6, exp: 12, gold: 6, drop: [["gel", 0.5], ["potion", 0.12], ["ether", 0.06], ["woodbow", 0.03]], acts: [["atk", 70], ["acid", 30]] },
+    wolf: { n: "Thornwolf", hp: 44, atk: 20, def: 7, spd: 15, exp: 18, gold: 9, drop: [["fang", 0.5], ["herb", 0.2], ["breaker", 0.06], ["huntspear", 0.03], ["hood", 0.02]], acts: [["atk", 60], ["rend", 40]] },
+    wisp: { n: "Ember Wisp", hp: 32, atk: 19, def: 4, spd: 13, exp: 17, gold: 11, drop: [["ember", 0.45], ["ether", 0.12], ["manacrystal", 0.04], ["emberbrand", 0.015]], acts: [["atk", 45], ["emb", 55]], glow: "#ff9a3a" },
+    beetle: { n: "Moss Beetle", hp: 62, atk: 19, def: 15, spd: 5, exp: 24, gold: 13, drop: [["shell", 0.5], ["antidote", 0.2], ["ironskin", 0.06], ["chain", 0.03], ["vitalseed", 0.02]], acts: [["atk", 55], ["harden", 25], ["bash", 20]] },
+    guardian: { n: "Forest Guardian", hp: 420, atk: 34, def: 14, spd: 10, exp: 220, gold: 200, boss: 1, drop: [["heart", 1], ["elixir", 1], ["phoenixcharm", 1]] }
   };
   const QUESTS = {
     m1: { main: 1, n: "Bangun di Aster", o: "Temui Tetua Maren di depan rumahnya (barat laut alun-alun)." },
@@ -4281,8 +4573,8 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
   };
   const MAINORDER = ["m1", "m2", "m3", "m4", "m5"];
   const SHOPS = {
-    lio: { n: "Toko Lio", items: ["potion", "hipotion", "ether", "antidote", "smoke", "flask"] },
-    doran: { n: "Tempa Doran", items: ["saber", "leather", "cap", "charm"] }
+    lio: { n: "Toko Lio", items: ["potion", "hipotion", "ether", "manacrystal", "antidote", "smoke", "flask", "breaker", "tonic", "ironskin", "manaseed", "vitalseed", "elixir", "phoenix"] },
+    doran: { n: "Tempa Doran", items: ["woodbow", "huntspear", "saber", "ashbow", "ironspear", "daggers", "padded", "leather", "chain", "cap", "hood", "charm", "manaring", "emberbrand", "trident", "knight"], legend: ["veilbreaker", "aegis", "dragonhelm"] }
   };
   let G = null;
   const expNext = (lv) => 20 + lv * 15;
@@ -4470,7 +4762,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         const got = [];
         for (const k in c.items) {
           addItem(k, c.items[k]);
-          got.push('<span class="r-'.concat(ITEMS[k].r || "common", '">').concat(ITEMS[k].n, "</span>").concat(c.items[k] > 1 ? " \xD7" + c.items[k] : ""));
+          got.push("".concat(ITEMS[k].n).concat(c.items[k] > 1 ? " \xD7" + c.items[k] : "", " [").concat(RARN[ITEMS[k].r] || "Item", "]"));
         }
         if (c.gold) {
           G.gold += c.gold;
@@ -4728,7 +5020,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     hudSig = "";
   }
   let B = null, HB = null;
-  const STN = { burn: "Burn", poison: "Poison", freeze: "Freeze", stun: "Stun", weak: "Weak", guard: "Guard", harden: "Harden" };
+  const STN = { burn: "Burn", poison: "Poison", freeze: "Freeze", stun: "Stun", weak: "Weak", guard: "Guard", harden: "Harden", brk: "Break", atkup: "ATK+" };
   const easeIn = (t) => t * t * t;
   async function startBattle(list, opt = {}) {
     if (mode !== "world") return;
@@ -4739,7 +5031,8 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     mode = "shatter";
     setWorldUI(false);
     const st = stats();
-    HB = { isHero: 1, n: G.p.name, hp: G.p.hp, max: st.hp, mp: G.p.mp, mmax: st.mp, atk: st.atk, def: st.def, spd: st.spd, status: {}, x: 230, y: 338, ox: -360, oy: 0, pox: -360, flash: 0, alpha: 1, res: G.p.res || 0 };
+    const gfx = gearFx();
+    HB = { fx: gfx, wt: ITEMS[G.eq.weapon] && ITEMS[G.eq.weapon].wt || "sword", atkT: 0, isHero: 1, n: G.p.name, hp: G.p.hp, max: st.hp, mp: G.p.mp, mmax: st.mp, atk: st.atk, def: st.def, spd: st.spd, status: {}, x: 230, y: 338, ox: -360, oy: 0, pox: -360, flash: 0, alpha: 1, res: G.p.res || 0 };
     B = {
       foes: list.map((k, i) => makeFoe(k, i, list.length, opt.veil)),
       boss: !!opt.boss,
@@ -4798,8 +5091,8 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
     await wait(300);
     await battleLoop();
   }
-  const effAtk = (u) => u.atk * (u.status.weak ? 0.85 : 1);
-  const effDef = (u) => u.def * (u.status.guard ? 1.6 : 1) * (u.status.harden ? 1.5 : 1) * (u.status.weak ? 0.7 : 1);
+  const effAtk = (u) => u.atk * (u.status.weak ? 0.85 : 1) * (u.status.atkup ? 1.3 : 1);
+  const effDef = (u) => u.def * (u.status.guard ? 1.6 : 1) * (u.status.harden ? 1.5 : 1) * (u.status.weak ? 0.7 : 1) * (u.status.brk ? 0.6 : 1);
   async function lunge(u, t) {
     const dx = u.isHero ? Math.min(330, t.x - u.x - 120) : -Math.min(300, u.x - t.x - 120);
     await tween(u, "ox", dx, 160, easeIn);
@@ -4835,6 +5128,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       const r = calc(a, t, mult, kind);
       impact(t, r, o.spark || c, o);
       hurt(t, r.dmg, r.crit);
+      if (a.isHero) heroOnHit(t, r.dmg);
       await wait(r.crit ? 140 : 80);
       if (k < hits - 1) await wait(170);
     }
@@ -4844,6 +5138,27 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
   async function tickStatus(u) {
     const s = u.status;
     u.defend = false;
+    if (u.isHero) {
+      const fx = u.fx;
+      let w = false;
+      if (fx.regen && u.hp < u.max && u.hp > 0) {
+        const v = Math.max(1, Math.round(u.max * fx.regen / 100));
+        u.hp = Math.min(u.max, u.hp + v);
+        num(u, "+" + v, "#7dff9b");
+        w = true;
+      }
+      if (fx.mpRegen && u.mp < u.mmax) {
+        const v = Math.min(fx.mpRegen, u.mmax - u.mp);
+        u.mp += v;
+        num(u, "+" + v + " MP", "#8be9ff");
+        w = true;
+      }
+      if (w) {
+        healFX(u, "125,255,200");
+        updBUI();
+        await wait(350);
+      }
+    }
     for (const k of ["burn", "poison"]) if (s[k] && u.hp > 0) {
       let d = Math.max(3, Math.round(u.max * (k === "burn" ? 0.07 : 0.06)));
       if (k === "burn" && u.key === "guardian") d *= 2;
@@ -4879,7 +5194,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         skip = true;
       }
     }
-    for (const k of ["weak", "guard", "harden"]) if (s[k] && --s[k].t <= 0) {
+    for (const k of ["weak", "guard", "harden", "brk", "atkup"]) if (s[k] && --s[k].t <= 0) {
       delete s[k];
       if (k === "guard") blog("Iron Guard memudar.");
     }
@@ -4923,7 +5238,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
       if (a === "atk") {
         const t = await pickTarget();
         if (!t) continue;
-        await strike(HB, t, 1, "phys");
+        await basicAttack(t);
         return;
       }
       if (a === "def") {
@@ -4983,11 +5298,11 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         }
         let id, it, t = null;
         while (true) {
-          id = await choose("Item", ks.map((k) => ({ label: ITEMS[k].n, sub: "\xD7" + G.inv[k], val: k, desc: ITEMS[k].d })));
+          id = await choose("Item", ks.map((k) => ({ label: iname(k), sub: ITEMS[k].auto ? "otomatis" : "\xD7" + G.inv[k], val: k, dis: !!ITEMS[k].auto, desc: itag(k) + " \u2014 " + ITEMS[k].d })));
           if (!id) break;
           it = ITEMS[id];
           t = null;
-          if (it.dmg) {
+          if (it.dmg || it.brk) {
             t = await pickTarget();
             if (!t) continue;
           }
@@ -5001,15 +5316,60 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         addItem(id, -1);
         blog(HB.n + " memakai " + it.n + ".");
         const hp = hpt(HB);
-        if (it.heal || it.mp || it.cure) HB.castT = 0.8;
-        if (it.heal) {
+        if (it.heal || it.mp || it.cure || it.seed || it.atkup || it.guard) HB.castT = 0.8;
+        if (it.seed) {
+          if (it.seed === "mp") {
+            G.p.bmp = (G.p.bmp || 0) + 10;
+            HB.mmax += 10;
+            HB.mp += 10;
+            num(HB, "MAX MP +10", "#8be9ff", 1);
+          } else {
+            G.p.bhp = (G.p.bhp || 0) + 20;
+            HB.max += 20;
+            HB.hp += 20;
+            num(HB, "MAX HP +20", "#7dff9b", 1);
+          }
+          AU.sfx("lvup");
+          healFX(HB, "200,180,255");
+        }
+        if (it.atkup) {
+          HB.status.atkup = { t: 3 };
+          AU.sfx("guard");
+          HB.aura = { c: "255,110,90", t: 0.9 };
+          bfx({ t: "rune", x: HB.x, y: HB.y, r: 70, c: "255,110,90", life: 0.9 });
+          blog("ATK naik 30%!", "g");
+        }
+        if (it.guard) {
+          HB.status.guard = { t: 3 };
+          AU.sfx("guard");
+          bfx({ t: "hex", u: HB, c: "190,200,220", life: 1.2 });
+          blog("DEF naik 60%!", "c");
+        }
+        if (it.brk) {
+          AU.sfx("magic");
+          await shoot(HB, t, { c: "#9aff6a", sz: 9, arc: 110, dur: 0.45, kind: "acid" });
+          const p = hpt(t);
+          sparks(p.x, p.y, ["#9aff6a", "#d8ffb0"], 22, 200);
+          smoke(p.x, p.y, "#3a5a2a", 8);
+          t.status.brk = { t: 3 };
+          bfx({ t: "tag", x: p.x, y: p.y - 50, txt: "DEF \u2193", c: "#9aff6a", life: 1 });
+          blog(t.n + ": DEF turun 40%!", "g");
+          shake(0.3);
+        }
+        if (it.heal && it.mp) {
+          HB.hp = HB.max;
+          HB.mp = HB.mmax;
+          num(HB, "FULL", "#7dff9b", 1);
+          AU.sfx("heal");
+          healFX(HB, "255,220,140");
+        } else if (it.heal) {
           const v = Math.round(it.heal * (G.p.path === "explorer" ? 1.4 : 1));
           HB.hp = Math.min(HB.max, HB.hp + v);
           num(HB, "+" + v, "#7dff9b");
           AU.sfx("heal");
           healFX(HB, "125,255,155");
         }
-        if (it.mp) {
+        if (it.mp && !it.heal) {
           HB.mp = Math.min(HB.mmax, HB.mp + it.mp);
           num(HB, "+" + it.mp + " MP", "#8be9ff");
           AU.sfx("heal");
@@ -5050,6 +5410,39 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         return;
       }
     }
+  }
+  async function basicAttack(t) {
+    const wt = HB.wt;
+    if (wt === "bow" || wt === "staff") {
+      HB.atkT = 0.55;
+      AU.sfx(wt === "bow" ? "slash" : "magic");
+      await wait(120);
+      await shoot(HB, t, wt === "bow" ? { c: "#f0e0b0", sz: 5, arc: 28, dur: 0.28, kind: "arrow" } : { c: "#9a7aff", c2: "#5ee7ff", sz: 11, arc: 20, dur: 0.38 });
+      const r = calc(HB, t, 1, wt === "staff" ? "arc" : "phys");
+      impact(t, r, wt === "bow" ? "#ffe8a8" : "#b48cff");
+      hurt(t, r.dmg, r.crit);
+      heroOnHit(t, r.dmg);
+      await wait(260);
+      return;
+    }
+    if (wt === "spear") {
+      await lunge(HB, t);
+      const p = hpt(t);
+      bfx({ t: "thrust", x: p.x, y: p.y, life: 0.3, c: "#bff0ff" });
+      AU.sfx("slash");
+      const r = calc(HB, t, 1.05, "phys");
+      impact(t, r, "#bff0ff");
+      hurt(t, r.dmg, r.crit);
+      heroOnHit(t, r.dmg);
+      await wait(260);
+      await tween(HB, "ox", 0, 230);
+      return;
+    }
+    if (wt === "dagger") {
+      await strike(HB, t, 0.62, "phys", { hits: 2, col: "#ffd0e0" });
+      return;
+    }
+    await strike(HB, t, 1, "phys");
   }
   async function skillFX(s, t) {
     const h = hpt(HB);
@@ -5122,6 +5515,7 @@ html,body{width:100%;height:100%;background:#05070d;overflow:hidden;color:var(--
         const r = calc(HB, f, 1.2, "arc");
         impact(f, r, "#bff0ff");
         hurt(f, r.dmg, r.crit, "#bff0ff");
+        heroOnHit(f, r.dmg);
         if (f.hp > 0) inflict(f, "freeze", 2, s.freeze);
       }
       await wait(500);
