@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Hanya Kamu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#f4ece8;font-family:Lora,Georgia,serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block}
+#tint{position:fixed;inset:0;pointer-events:none;mix-blend-mode:multiply;transition:opacity 1.5s;background:#ff2a55;opacity:0}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.8) 100%)}
+body.yan #vig{background:radial-gradient(ellipse at center,transparent 35%,rgba(90,0,20,.9) 100%);animation:beat 1s infinite}
+@keyframes beat{0%,100%{opacity:1}15%{opacity:.7}30%{opacity:1}45%{opacity:.8}}
+
+#hud{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));display:flex;gap:10px;align-items:center;z-index:5;background:linear-gradient(#000b,transparent);opacity:0;transition:opacity .6s;pointer-events:none}
+#hud.on{opacity:1}
+#hud button{pointer-events:auto}
+.meter{width:min(230px,38vw);flex:none}
+.meter .lbl{font-family:'Playfair Display';font-style:italic;font-size:12px;letter-spacing:1px;color:#ffb3c6;display:flex;justify-content:space-between}
+.bar{height:7px;border-radius:6px;background:#ffffff1a;overflow:hidden;margin-top:4px;border:1px solid #ffffff22}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb3c6,#ff2a55,#8a0020);transition:width 1s}
+.meter.pulse .bar{animation:pulse .7s}
+@keyframes pulse{30%{box-shadow:0 0 14px #ff2a55;transform:scaleY(1.8)}}
+#chap{font-family:'Playfair Display';font-style:italic;font-size:13px;color:#e9d6b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hb{background:#0006;border:1px solid #ffffff33;color:#fff;border-radius:50%;width:32px;height:32px;font-size:14px;flex:none}
+#hud .sp{margin-left:auto}
+.float{position:fixed;left:calc(18px + env(safe-area-inset-left));top:calc(50px + env(safe-area-inset-top));font-family:'Playfair Display';font-style:italic;color:#ff5c80;font-size:14px;pointer-events:none;animation:floatup 1.9s forwards;z-index:6;text-shadow:0 0 8px #f05}
+@keyframes floatup{to{transform:translateY(-22px);opacity:0}}
+
+/* characters */
+#chars{position:fixed;inset:0;pointer-events:none;z-index:2}
+.slot{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));height:min(58vh,560px);transform:translateX(-50%);opacity:0;transition:opacity .6s,left .6s}
+.slot.on{opacity:1}
+.slot.l{left:27%}.slot.r{left:73%}
+.slot svg{height:100%;width:auto;display:block;filter:drop-shadow(0 0 22px #000b)}
+.slot.on svg{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.slot.dim svg{filter:brightness(.55) drop-shadow(0 0 22px #000b)}
+.kir .hl{transition:opacity .4s}
+.kir .smile2,.kir .shade{opacity:0;transition:opacity .5s}
+body.yan .kir .hl{opacity:0}
+body.yan .kir .iris{fill:#3a0010}
+body.yan .kir .smile1{opacity:0}
+body.yan .kir .smile2,body.yan .kir .shade{opacity:1}
+body.yan #s-kirana.on svg{animation:tremble .18s infinite}
+@keyframes tremble{25%{transform:translate(1px,0)}75%{transform:translate(-1px,0)}}
+
+/* dialog */
+#dlg{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));min-height:128px;background:linear-gradient(#1c0c14f0,#0b0508f7);border:1px solid #ffb3c655;border-radius:14px;padding:22px 18px 16px;z-index:4;box-shadow:0 0 30px #000;display:none;max-width:900px;margin:0 auto}
+#dlg.on{display:block}
+#name{position:absolute;top:-14px;left:16px;font-family:'Playfair Display';font-weight:800;font-size:14px;letter-spacing:1px;padding:3px 14px;border-radius:8px;background:#24101a;border:1px solid #ffb3c688;display:none}
+#text{font-size:17px;line-height:1.55;min-height:3em}
+#text.think{font-style:italic;color:#f0d8e0}
+body.yan #text{color:#ffc2cf;text-shadow:0 0 6px #f0306088}
+#next{position:absolute;right:14px;bottom:7px;font-size:12px;color:#ffb3c6;animation:blink 1s infinite;display:none}
+@keyframes blink{50%{opacity:.2}}
+#choices{display:flex;flex-direction:column;gap:9px}
+#choices button{font-family:Lora;font-size:15px;text-align:left;color:#f6e7df;background:#3a1424cc;border:1px solid #ffb3c666;border-radius:10px;padding:12px 14px}
+#choices button:active{background:#6a1a38}
+#choices button::before{content:'♥ ';color:#ff5c80}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.ov.on{display:flex}
+#title{background:radial-gradient(ellipse at 50% 40%,#5a1030aa,transparent 60%),linear-gradient(#07050c,#1a0a14)}
+#title h1{font-family:'Playfair Display';font-style:italic;font-weight:800;font-size:clamp(40px,11vw,90px);color:#fff;text-shadow:0 0 30px #ff2a55,0 0 60px #ff2a5566;letter-spacing:2px}
+#title h1 span{color:#ff5c80}
+#title .tag{margin-top:10px;font-size:15px;color:#e8cfd6;font-style:italic;max-width:460px;line-height:1.6}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.btn{font-family:'Playfair Display';font-weight:800;letter-spacing:2px;font-size:15px;color:#2a0510;background:linear-gradient(#ffd0dc,#ff7a98);border:none;border-radius:30px;padding:12px 32px;box-shadow:0 0 24px #ff5c8066}
+.btn.ghost{background:none;color:#ffc2cf;border:1px solid #ffc2cf66;box-shadow:none;font-size:13px;padding:10px 22px}
+.small{font-size:12px;color:#a89096;margin-top:12px;line-height:1.6}
+#rot{color:#ffcf8a;font-size:13px;margin-top:10px;display:none}
+@media (orientation:portrait){#rot{display:block}}
+
+#card{background:#000;z-index:9}
+#card .n{font-family:'Playfair Display';font-size:14px;letter-spacing:8px;color:#ff7a98;opacity:0;animation:fin 1.2s .2s forwards}
+#card .s{font-family:'Playfair Display';font-style:italic;font-weight:800;font-size:clamp(30px,8vw,60px);margin-top:6px;color:#fff;text-shadow:0 0 20px #ff2a55;opacity:0;animation:fin 1.4s .6s forwards}
+#card .q{margin-top:14px;font-style:italic;color:#cbb;max-width:520px;opacity:0;animation:fin 1.4s 1.2s forwards;font-size:15px;line-height:1.6}
+@keyframes fin{to{opacity:1}}
+#stamp{background:#000a;z-index:9}
+#stamp div{font-family:'Courier Prime';font-size:clamp(20px,5vw,34px);letter-spacing:3px;color:#fff;opacity:0;animation:stampin 2.2s forwards}
+@keyframes stampin{0%{opacity:0;letter-spacing:12px}25%{opacity:1;letter-spacing:3px}80%{opacity:1}100%{opacity:0}}
+
+/* phone */
+#phone{background:#000c;z-index:11}
+.ph{width:min(360px,92vw);height:min(640px,86vh);background:#0b141a;border-radius:28px;border:6px solid #222;box-shadow:0 0 40px #000,0 0 0 1px #444;display:flex;flex-direction:column;overflow:hidden;text-align:left}
+.phTop{background:#1f2c34;padding:10px 14px;display:flex;align-items:center;gap:10px}
+#pAva{width:34px;height:34px;border-radius:50%;background:#5a6a74;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-family:sans-serif}
+#pName{font-family:sans-serif;font-weight:700;font-size:15px;color:#e9edef}
+.phTop small{display:block;font-family:sans-serif;font-size:11px;color:#8696a0;font-weight:400}
+#pMsgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px;background:#0b141a}
+.bub{max-width:78%;padding:7px 10px 5px;border-radius:9px;font-family:sans-serif;font-size:14px;line-height:1.35;color:#e9edef;animation:pop .2s}
+.bub small{display:block;text-align:right;font-size:10px;color:#ffffff88;margin-top:2px}
+.bub.me{align-self:flex-end;background:#005c4b}
+.bub.them{align-self:flex-start;background:#202c33}
+.bub.sys{align-self:center;background:#182229;color:#8696a0;font-size:12px}
+.bub.typing{color:#8696a0;font-style:italic}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.story{align-self:center;width:86%;border-radius:12px;overflow:hidden;background:#222;animation:pop .3s}
+.story .img{height:200px;display:flex;align-items:center;justify-content:center;font-size:60px;background:linear-gradient(135deg,#6a4a3a,#2a1a14)}
+.story .cap{padding:8px 10px;font-family:sans-serif;font-size:13px;color:#eee}
+.story .vw{padding:0 10px 10px;font-family:sans-serif;font-size:11px;color:#ff7a98}
+.phIn{background:#1f2c34;padding:8px;display:flex;gap:8px;align-items:center}
+#pInput{flex:1;background:#2a3942;border-radius:20px;padding:9px 14px;font-family:sans-serif;font-size:14px;color:#e9edef;min-height:36px;white-space:nowrap;overflow:hidden}
+.phIn b{width:36px;height:36px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;color:#fff}
+#pHint{color:#bbb;font-size:12px;margin-top:10px}
+
+/* diary & note */
+#diary{background:#000d;z-index:11}
+.paper{width:min(560px,92vw);max-height:88vh;overflow:auto;background:#f6ecd8;background-image:repeating-linear-gradient(transparent 0 31px,#a7b8d455 31px 32px);border-radius:4px;padding:26px 28px 22px 48px;position:relative;text-align:left;box-shadow:0 10px 40px #000;transform:rotate(-1deg)}
+.paper::before{content:'';position:absolute;left:34px;top:0;bottom:0;width:2px;background:#e8a0a0}
+.paper .dt{font-family:Caveat;font-weight:700;font-size:22px;color:#7a2030;margin-bottom:4px}
+.paper p{font-family:Caveat;font-size:23px;line-height:32px;color:#2a2030;opacity:0;transition:opacity .6s}
+.paper p.on{opacity:1}
+.paper p.red{color:#b0102a}
+.paper p.scrib{color:#b0102a;font-size:20px;letter-spacing:1px;transform:rotate(-1deg)}
+.paper p s{color:#888}
+#note{background:#000d;z-index:11}
+.grid{width:min(640px,94vw);max-height:90vh;overflow:auto;background:#f2f2ee;background-image:linear-gradient(#cfd8e2 1px,transparent 1px),linear-gradient(90deg,#cfd8e2 1px,transparent 1px);background-size:18px 18px;border-radius:3px;padding:20px 22px;text-align:left;box-shadow:0 10px 40px #000;border-left:14px solid #111}
+.grid h3{font-family:'Courier Prime';font-size:16px;color:#111;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:8px}
+.grid p{font-family:'Courier Prime';font-size:13.5px;line-height:1.55;color:#1a1a2a;opacity:0;transition:opacity .5s;margin:3px 0}
+.grid p.on{opacity:1}
+.grid p.big{font-size:18px;font-weight:700;color:#900}
+.tap{color:#bbb;font-size:12px;margin-top:12px;opacity:0;transition:opacity .4s}
+.tap.on{opacity:1}
+
+/* mini games */
+#mini{background:#000e;z-index:12;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
+.mt{font-family:'Playfair Display';font-style:italic;font-weight:800;font-size:24px;color:#ff7a98;text-shadow:0 0 12px #ff2a5588}
+.md{font-size:14px;color:#ddd;margin-top:6px;max-width:520px;line-height:1.5}
+.mrow{display:flex;gap:22px;align-items:center;justify-content:center;margin-top:16px;flex-wrap:wrap;width:100%}
+.mcol{width:min(300px,80vw);text-align:left}
+.mcol .lbl{font-size:12px;color:#ccc;margin-top:10px;font-family:'Courier Prime'}
+#lidT,#lidB{position:fixed;left:0;right:0;height:0;background:#000;z-index:13;pointer-events:none;transition:height .12s}
+#lidT{top:0}#lidB{bottom:0}
+.bigbtn{width:min(44vw,190px);height:min(44vw,190px);max-width:30vh;max-height:30vh;min-width:120px;min-height:120px;border-radius:50%;border:2px solid #ff7a98;background:radial-gradient(#4a1028,#16040c);color:#fff;font-family:'Playfair Display';font-weight:800;font-size:17px;touch-action:manipulation}
+.bigbtn:active{transform:scale(.94)}
+#mMsg{min-height:1.6em;margin-top:10px;font-style:italic;color:#ff9fb3;font-size:15px}
+.food{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;width:min(560px,92vw)}
+.food button{background:#2a1420;border:1px solid #ffb3c655;border-radius:12px;padding:12px 6px;color:#fff;font-family:Lora;font-size:13px}
+.food button span{display:block;font-size:30px;margin-bottom:4px}
+.food button.ok{background:#1a4a30;border-color:#6f6}
+.food button.no{background:#4a0a14;opacity:.5}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(240px,60vw);margin-top:8px}
+.keys button{aspect-ratio:1;border-radius:12px;background:#1a1a24;border:1px solid #556;color:#ccd;font-family:'Courier Prime';font-size:22px;font-weight:700;transition:background .1s,box-shadow .1s}
+.keys button.lit{background:#ff5c80;color:#fff;box-shadow:0 0 20px #ff5c80}
+.keys.wait button{pointer-events:none}
+
+#end{background:radial-gradient(ellipse at center,#2a0716f2,#000 80%);overflow:auto;justify-content:flex-start;padding-top:calc(40px + env(safe-area-inset-top));padding-bottom:40px}
+#end .t{font-family:'Playfair Display';letter-spacing:8px;font-size:13px;color:#ff7a98}
+#end h1{font-family:'Playfair Display';font-style:italic;font-weight:800;font-size:clamp(34px,9vw,64px);margin-top:6px;color:#fff;text-shadow:0 0 20px #ff2a55}
+#end .d{margin-top:12px;max-width:560px;line-height:1.7;font-size:15px;font-style:italic;color:#e6cfd6}
+#end .stats{margin-top:18px;max-width:560px;width:100%;text-align:left;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:12px;padding:14px 18px;font-family:'Courier Prime';font-size:14px;line-height:1.8}
+
+/* LANDSCAPE */
+@media (orientation:landscape) and (max-height:620px){
+  #hud{padding-top:calc(6px + env(safe-area-inset-top))}
+  .hb{width:28px;height:28px;font-size:12px}
+  .slot{height:96vh;bottom:-6vh}
+  .slot.l{left:22%}.slot.r{left:78%}
+  #dlg{left:max(12%,calc(10px + env(safe-area-inset-left)));right:max(12%,calc(10px + env(safe-area-inset-right)));bottom:calc(8px + env(safe-area-inset-bottom));min-height:94px;padding:16px 18px 12px}
+  #text{font-size:15px;line-height:1.45;min-height:2.9em}
+  #choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #choices button{font-size:13.5px;padding:9px 12px}
+  #choices button:only-child,#choices button:last-child:nth-child(odd){grid-column:1/-1}
+  #title h1{font-size:clamp(38px,15vh,80px)}
+  .btns{margin-top:12px}.btn{padding:10px 24px;font-size:13px}
+  .ph{height:92vh;width:min(330px,52vh*1.1)}
+  .story .img{height:120px}
+  .paper{max-height:90vh;padding:16px 22px 14px 44px}
+  .paper p{font-size:20px;line-height:28px}
+  .paper{background-image:repeating-linear-gradient(transparent 0 27px,#a7b8d455 27px 28px)}
+  .grid p{font-size:12.5px}
+  .mt{font-size:20px}.md{font-size:13px}
+  .mrow{margin-top:8px}
+  .food{grid-template-columns:repeat(6,1fr);width:min(760px,94vw)}
+  .food button{font-size:11.5px;padding:8px 4px}
+  .keys{width:min(200px,46vh)}
+  #end{padding-top:20px}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="tint"></div>
+<div id="vig"></div>
+
+<div id="hud">
+  <div class="meter" id="meter">
+    <div class="lbl"><span>♥ Obsesi Kirana</span><span id="obv">0%</span></div>
+    <div class="bar"><i id="obBar"></i></div>
+  </div>
+  <div id="chap"></div>
+  <button class="hb sp" id="fs" aria-label="Layar penuh">⛶</button>
+  <button class="hb" id="snd" aria-label="Suara">🔊</button>
+</div>
+
+<div id="chars">
+  <!-- KIRANA -->
+  <div class="slot" id="s-kirana"><svg class="kir" viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="ksh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0014" stop-opacity=".85"/><stop offset="1" stop-color="#2a0014" stop-opacity="0"/></linearGradient><radialGradient id="kk" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#fbe8de"/><stop offset="1" stop-color="#e2bfae"/></radialGradient></defs>
+    <path d="M150 50C78 50 64 120 66 190C68 270 52 340 46 420H254C248 340 232 270 234 190C236 120 222 50 150 50Z" fill="#0e0a12"/>
+    <path d="M64 420C72 334 104 304 150 300C196 304 228 334 236 420Z" fill="#f2f2f4"/>
+    <path d="M118 302L150 340L182 302" fill="#e6e6ea" stroke="#c8c8d0" stroke-width="2"/>
+    <path d="M144 330L150 400L156 330L150 322Z" fill="#6a6e7a"/>
+    <path d="M206 330L208 360L228 360L226 330Z" fill="#c8c8d0" opacity=".7"/>
+    <rect x="136" y="236" width="28" height="68" fill="#e8c6b6"/>
+    <ellipse cx="150" cy="176" rx="56" ry="70" fill="url(#kk)"/>
+    <ellipse class="shade" cx="150" cy="150" rx="56" ry="44" fill="url(#ksh)"/>
+    <path d="M92 175C88 104 120 92 150 92C182 92 212 104 208 175C206 150 200 138 196 132L188 150L180 128L170 150L160 124L150 150L140 124L130 150L120 128L112 150L104 132C100 140 94 154 92 175Z" fill="#0e0a12"/>
+    <path d="M94 160C84 220 90 270 82 330C100 290 104 230 104 180Z" fill="#14101a"/>
+    <path d="M206 160C216 220 210 270 218 330C200 290 196 230 196 180Z" fill="#14101a"/>
+    <rect x="186" y="120" width="22" height="7" rx="3" fill="#d0102a" transform="rotate(-25 197 123)"/>
+        <path d="M112 178Q128 164 144 178Q128 188 112 178Z" fill="#fff"/>
+    <path d="M156 178Q172 164 188 178Q172 188 156 178Z" fill="#fff"/>
+    <circle class="iris" cx="128" cy="177" r="7.5" fill="#4a2a1e"/><circle class="iris" cx="172" cy="177" r="7.5" fill="#4a2a1e"/>
+    <circle cx="128" cy="178" r="3" fill="#120808"/><circle cx="172" cy="178" r="3" fill="#120808"/>
+    <circle class="hl" cx="131" cy="174" r="2.2" fill="#fff"/><circle class="hl" cx="175" cy="174" r="2.2" fill="#fff"/>
+    <path d="M109 176Q128 160 147 173M153 173Q172 160 191 176" stroke="#0e0a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="114" cy="200" rx="11" ry="4.5" fill="#ff7a98" opacity=".35"/><ellipse cx="186" cy="200" rx="11" ry="4.5" fill="#ff7a98" opacity=".35"/>
+    <path class="smile1" d="M142 216Q150 221 158 216" stroke="#a44" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <g class="smile2"><path d="M132 212Q150 232 168 212Q150 222 132 212Z" fill="#6a1020"/></g>
+  </svg></div>
+  <!-- ARKA -->
+  <div class="slot" id="s-arka"><svg viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="ak" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#f1d6c2"/><stop offset="1" stop-color="#d2ab92"/></radialGradient></defs>
+    <path d="M58 420C66 330 104 300 150 296C196 300 234 330 242 420Z" fill="#f4f4f6"/>
+    <path d="M116 298L150 336L184 298" fill="#e4e4ea" stroke="#c8c8d0" stroke-width="2"/>
+    <path d="M143 328L150 404L157 328L150 318Z" fill="#5a5e6a"/>
+    <path d="M190 340H222V352H190Z" fill="#1a3a6a" opacity=".6"/>
+    <rect x="135" y="232" width="30" height="70" fill="#dcb69e"/>
+    <ellipse cx="150" cy="172" rx="56" ry="70" fill="url(#ak)"/>
+    <path d="M90 168C80 110 112 74 152 76C196 76 222 110 210 168C206 146 198 132 188 124L194 146L176 118L172 142L158 112L148 140L136 112L128 140L118 116L112 144L104 126C98 136 92 150 90 168Z" fill="#14121a"/>
+    <path d="M120 72L132 88M168 70L162 88M186 80L176 94" stroke="#14121a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M112 174Q127 166 142 174Q127 180 112 174Z" fill="#fff"/><path d="M158 174Q173 166 188 174Q173 180 158 174Z" fill="#fff"/>
+    <circle cx="127" cy="174" r="5.5" fill="#1a1a22"/><circle cx="173" cy="174" r="5.5" fill="#1a1a22"/>
+    <circle cx="129" cy="172" r="1.4" fill="#fff"/><circle cx="175" cy="172" r="1.4" fill="#fff"/>
+    <path d="M110 170Q127 164 144 168M156 168Q173 164 190 170" stroke="#14121a" stroke-width="3.4" fill="none"/>
+    <path d="M114 156L140 158M160 158L186 156" stroke="#14121a" stroke-width="3" stroke-linecap="round"/>
+    <rect x="106" y="160" width="40" height="28" rx="4" fill="#9cf2" stroke="#222" stroke-width="3"/>
+    <rect x="154" y="160" width="40" height="28" rx="4" fill="#9cf2" stroke="#222" stroke-width="3"/>
+    <path d="M146 172H154M106 168L92 164M194 168L208 164" stroke="#222" stroke-width="3"/>
+    <path d="M148 190Q150 198 146 200" stroke="#b08a72" stroke-width="1.6" fill="none"/>
+    <path d="M140 216H160" stroke="#8a5a4a" stroke-width="2.6" stroke-linecap="round"/>
+  </svg></div>
+  <!-- NADIA -->
+  <div class="slot" id="s-nadia"><svg viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="nk" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#fbe2cc"/><stop offset="1" stop-color="#dfb494"/></radialGradient></defs>
+    <path d="M200 110C250 120 262 200 246 270C240 300 226 310 216 300C232 250 228 180 196 150Z" fill="#5a3218"/>
+    <path d="M64 420C72 334 104 304 150 300C196 304 228 334 236 420Z" fill="#f2f2f4"/>
+    <path d="M118 302L150 340L182 302" fill="#e6e6ea" stroke="#c8c8d0" stroke-width="2"/>
+    <path d="M144 330L150 400L156 330L150 322Z" fill="#6a6e7a"/>
+    <rect x="136" y="236" width="28" height="68" fill="#e2bc9e"/>
+    <ellipse cx="150" cy="176" rx="56" ry="70" fill="url(#nk)"/>
+    <path d="M92 170C90 108 120 94 150 94C182 94 210 108 208 170C200 140 186 124 160 120C150 134 120 138 104 136C98 146 94 156 92 170Z" fill="#5a3218"/>
+    <path d="M100 118Q150 86 202 118" stroke="#f3c13a" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M114 176Q128 166 142 176Q128 184 114 176Z" fill="#fff"/><path d="M158 176Q172 166 186 176Q172 184 158 176Z" fill="#fff"/>
+    <circle cx="128" cy="176" r="6.5" fill="#6a3a1a"/><circle cx="172" cy="176" r="6.5" fill="#6a3a1a"/>
+    <circle cx="128" cy="176" r="2.4" fill="#120808"/><circle cx="172" cy="176" r="2.4" fill="#120808"/>
+    <circle cx="130" cy="173" r="1.8" fill="#fff"/><circle cx="174" cy="173" r="1.8" fill="#fff"/>
+    <path d="M112 174Q128 162 144 172M156 172Q172 162 188 174" stroke="#3a1e0e" stroke-width="2.6" fill="none"/>
+    <path d="M116 156Q128 150 140 154M160 154Q172 150 184 156" stroke="#5a3218" stroke-width="2.6" fill="none"/>
+    <ellipse cx="114" cy="198" rx="11" ry="4.5" fill="#ff8a7a" opacity=".35"/><ellipse cx="186" cy="198" rx="11" ry="4.5" fill="#ff8a7a" opacity=".35"/>
+    <path d="M134 210Q150 228 166 210Q150 216 134 210Z" fill="#b0403a"/>
+  </svg></div>
+</div>
+
+<div id="dlg"><div id="name"></div><div id="text"></div><div id="choices"></div><div id="next">▼ ketuk</div></div>
+
+<!-- TITLE -->
+<div class="ov on" id="title">
+  <h1>Hanya <span>Kamu</span></h1>
+  <div class="tag">"Bagi dia, itu cuma sebuah payung.<br>Bagiku, itu adalah janji."</div>
+  <div class="btns">
+    <button class="btn" id="start">MULAI</button>
+    <button class="btn ghost" id="cont" style="display:none">LANJUTKAN</button>
+    <button class="btn ghost" id="fs2">⛶ LAYAR PENUH</button>
+  </div>
+  <div id="rot">📱↻ Putar HP ke posisi miring (landscape) untuk pengalaman terbaik</div>
+  <div class="small">Visual novel thriller romansa · 6 Bab + Epilog · ±30 menit<br>🎧 Pakai headphone</div>
+</div>
+
+<div class="ov" id="card"><div class="n" id="cN"></div><div class="s" id="cS"></div><div class="q" id="cQ"></div></div>
+<div class="ov" id="stamp"><div id="stT"></div></div>
+
+<div class="ov" id="phone">
+  <div class="ph">
+    <div class="phTop"><div id="pAva">A</div><div><div id="pName">Arka</div><small id="pSub">online</small></div></div>
+    <div id="pMsgs"></div>
+    <div class="phIn"><div id="pInput"></div><b>➤</b></div>
+  </div>
+  <div id="pHint">ketuk untuk lanjut</div>
+</div>
+
+<div class="ov" id="diary"><div class="paper" id="dPaper"></div><div class="tap" id="dTap">ketuk untuk menutup buku harian</div></div>
+<div class="ov" id="note"><div class="grid" id="nGrid"></div><div class="tap" id="nTap">ketuk untuk lanjut</div></div>
+<div class="ov" id="mini"></div>
+<div id="lidT"></div><div id="lidB"></div>
+
+<div class="ov" id="end">
+  <div class="t">TAMAT</div>
+  <h1>Hanya Kamu</h1>
+  <div class="d" id="eD"></div>
+  <div class="stats" id="eS"></div>
+  <div class="btns"><button class="btn" id="again">MAIN LAGI</button><button class="btn ghost" id="toTitle">MENU UTAMA</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ============ STATE ============ */
+let S;
+function resetState(){S={ob:0,chap:'',log:[]};}
+resetState();
+const SAVE='hanyakamu_v1_save';
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function load(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function updateHUD(){
+  $('obBar').style.width=S.ob+'%';$('obv').textContent=S.ob+'%';$('chap').textContent=S.chap;
+  $('tint').style.opacity=(S.ob/100*.28).toFixed(2);
+}
+let OBK=1;
+function addOb(n){
+  n=Math.max(1,Math.round(n*OBK));
+  S.ob=Math.min(100,S.ob+n);updateHUD();
+  const m=$('meter');m.classList.remove('pulse');void m.offsetWidth;m.classList.add('pulse');
+  const f=document.createElement('div');f.className='float';f.textContent='+'+n+' ♥ obsesi';document.body.appendChild(f);setTimeout(()=>f.remove(),2000);
+  note1(880,.04);
+}
+
+/* ============ SCRIPT ============ */
+const KI='Kirana',AR='Arka',NA='Nadia',PH='Pak Hendra',IB='Ibu Arka';
+const SCRIPT=[
+/* ---------------- BAB 1 ---------------- */
+{card:['BAB 1','Payung','"Bagi dia itu cuma payung. Bagiku, itu janji."']},
+{stamp:'Selasa, 14 Januari · 15.42',bg:'hujan',show:null},
+{tx:`Hujan turun tanpa permisi. Semua orang sudah dijemput. Aku berdiri sendirian di gerbang sekolah, memeluk tas supaya buku-bukuku tidak basah.`},
+{tx:`Aku sudah terbiasa sendirian. Tidak ada yang menungguku. Tidak ada yang mencariku.`},
+{show:'arka',tx:`Lalu seseorang berhenti di sebelahku.`},
+{sp:AR,tx:`Kamu Kirana. Kelas 12 IPA 3. Absen nomor 14.`},
+{tx:`Dia tahu namaku. Arka Pradipta. Peraih medali emas Olimpiade Sains Nasional. Orang paling jenius di sekolah ini... tahu namaku.`},
+{sp:AR,tx:`Pakai ini. Rumahku dekat.`},
+{show:null,tx:`Dia menyodorkan payung hitamnya, lalu berlari menembus hujan tanpa menoleh sedikit pun.`},
+{tx:`Pegangan payung itu masih hangat. Bekas tangannya.`},
+{ch:[
+  {t:`Peluk payung itu erat-erat.`,ob:5,r:`Aku memeluknya di bawah hujan seperti orang bodoh. Bau hujan, bau kain, dan samar-samar... bau dia.`},
+  {t:`Cium pegangannya diam-diam.`,ob:8,r:`Aku memastikan tidak ada yang melihat. Lalu menempelkan bibirku di tempat jarinya tadi menggenggam. Hangat.`}]},
+{stamp:'Malam itu · 23.08',bg:'kamar'},
+{tx:`Malam itu aku tidak bisa tidur. Payung itu kusandarkan di samping bantal, seperti seseorang yang sedang menjagaku.`},
+{tx:`Besoknya aku membeli payung baru. Merek yang sama. Warna yang sama. Harganya tiga minggu uang jajanku.`},
+{tx:`Payung baru itulah yang kukembalikan pada Arka. Yang asli... tidak akan pernah kukembalikan.`},
+{bg:'kelas',show:['kirana','arka'],sp:KI,tx:`Arka... ini payungmu. Terima kasih, ya.`},
+{sp:AR,tx:`Oh. Iya.`},
+{tx:`Dia bahkan tidak melihatnya. Tidak sadar itu payung yang berbeda. Tidak apa-apa.`},
+{tx:`Aku yang akan mengingat semuanya. Untuk kita berdua.`},
+{show:null,bg:'kamar',tx:`Malamnya, aku mencari nomornya di grup kelas. Butuh dua jam sampai aku berani membuka ruang obrolan itu.`},
+{chat:{who:'Arka',sub:'terakhir dilihat hari ini 21.02',msgs:[
+  {del:`Hai Arka, makasih banget ya payungnya, kamu baik banget, aku sebenarnya udah lama`},
+  {del:`Arka, boleh aku`},
+  {del:`Hai 😊😊 makasih`},
+  {me:`Makasih ya payungnya 🙂`,time:'21.14'},
+  {sys:`Dibaca 21.14`},
+  {wait:`...`},
+  {them:`ok`,time:'21.31'}]}},
+{ob:10,tx:`Satu kata. Dua huruf. Butuh tujuh belas menit untuk dia membalasnya.`},
+{tx:`Aku membacanya 214 kali sebelum tertidur.`},
+{bg:'perpus',tx:`Sejak hari itu, aku mulai memperhatikan.`},
+{tx:`Dia datang setiap hari pukul 06.47. Dia selalu duduk di kursi dekat jendela perpustakaan, kursi ketiga dari kiri.`},
+{tx:`Dia minum kopi hitam tanpa gula. Dia membenci tomat. Dia alergi udang. Dia selalu membeli tempe goreng kering di kantin, dan tidak pernah menyentuh minuman manis.`},
+{tx:`Dia menggigit ujung pensilnya kalau sedang berpikir. Pensil-pensil itu dia buang ke tempat sampah kelas setiap hari Jumat.`},
+{ob:5,tx:`Aku punya 37 pensilnya sekarang. Tersusun rapi di kotak sepatu, di bawah tempat tidurku.`},
+{diary:{date:'14 Januari',lines:[
+  `Hari ini Arka menyebut namaku. Kirana.`,
+  `Ternyata namaku bisa terdengar seindah itu.`,
+  `Absen nomor 14. Dia ingat nomor absenku. Tidak ada yang pernah mengingat apa pun tentangku.`,
+  `Ini bukan kebetulan. Hujan turun hari itu untuk kami berdua.`,
+  `~Arka. Arka. Arka. Arka. Arka. Arka. Arka. Arka. Arka. Arka.`]}},
+
+/* ---------------- BAB 2 ---------------- */
+{card:['BAB 2','Rumus','"Kalau satu-satunya jalan menuju dia adalah fisika, aku akan menjadi fisika."'],ob:5},
+{bg:'kelas',show:null,tx:`Pengumuman di papan mading: Seleksi Tim Olimpiade Fisika. Tiga kursi.`},
+{tx:`Satu kursi sudah pasti milik Arka. Dua kursi lagi untuk siapa pun yang lolos tes empat bulan lagi.`},
+{tx:`Nilai fisikaku 68.`},
+{sp:PH,tx:`Kirana? Kamu mau ikut seleksi? Ini bukan untuk coba-coba, Nak. Anak-anak yang ikut sudah belajar sejak SMP.`},
+{show:'kirana',sp:KI,tx:`Saya mau ikut, Pak.`},
+{show:null,tx:`Aku tidak peduli fisika. Aku peduli kursi di sebelah Arka.`},
+{stamp:'Hari ke-1 · 22.00',bg:'kamar'},
+{tx:`Aku mulai dari bab satu buku kelas 10. Hukum Newton. Aku bahkan sudah lupa apa itu gaya.`},
+{stamp:'Hari ke-23 · 02.40'},
+{tx:`Les privat untuk olimpiade mahal sekali. Ibu tidak sanggup membayarnya. Aku tidak berani meminta.`},
+{tx:`Jadi aku menjual kalung emas peninggalan nenek. Satu-satunya barang berharga yang kupunya.`},
+{ch:[
+  {t:`"Nenek pasti mengerti."`,ob:5,r:`Nenek selalu bilang aku harus memperjuangkan apa yang kuinginkan. Aku hanya melakukan apa yang dia ajarkan.`},
+  {t:`"Tidak ada yang lebih berharga daripada Arka."`,ob:10,r:`Kalung itu hanya logam. Arka adalah alasan aku bangun setiap pagi.`}]},
+{tx:`Lalu malam-malam itu dimulai. Malam-malam tanpa tidur.`},
+{mini:'belajar'},
+{stamp:'Hari ke-64 · 03.14'},
+{tx:`Hidungku berdarah di atas buku. Aku menyeka darahnya dengan lengan baju, lalu lanjut mengerjakan soal nomor 47.`},
+{tx:`Ibu menemukanku tertidur di meja dengan pipi menempel di halaman tentang medan magnet. Dia menangis. Aku pura-pura tidak mendengar.`},
+{stamp:'Hari ke-122 · 04.55'},
+{ob:5,tx:`Aku sudah mengerjakan 3.000 soal. Setiap kali benar, aku menulis satu huruf namanya di pojok halaman. A. R. K. A. Lagi dan lagi.`},
+{stamp:'Hari Seleksi',bg:'kelas'},
+{sp:PH,tx:`Baik, Bapak umumkan hasil seleksi. Peringkat pertama, Arka Pradipta. Seperti biasa.`},
+{sp:PH,tx:`Peringkat kedua...`},
+{sp:PH,tx:`...Kirana Maheswari.`},
+{tx:`Ruangan hening. Semua orang menoleh ke arahku. Gadis yang nilainya 68 empat bulan lalu.`},
+{show:'arka',tx:`Dan untuk pertama kalinya, Arka menoleh padaku. Benar-benar menoleh.`},
+{sp:AR,tx:`Nilaimu naik 40 poin dalam empat bulan.`},
+{sp:AR,tx:`...Menarik.`},
+{show:null,ob:15,tx:`Menarik. Dia bilang aku menarik.`},
+{tx:`Semua malam tanpa tidur. Darah di atas buku. Kalung nenek. Semuanya terbayar dalam satu kata itu.`},
+{diary:{date:'Hari ke-122',lines:[
+  `Besok aku duduk di sebelahnya. Kursi nomor 2.`,
+  `Jarak lengan kami 30 senti. Aku sudah mengukurnya.`,
+  `Ibu bilang aku berubah. Ibu salah.`,
+  `Aku hanya akhirnya menemukan alasan untuk hidup.`,
+  `!Fisika itu indah, kata Arka. Bukan. Yang indah itu dia.`]}},
+
+/* ---------------- BAB 3 ---------------- */
+{card:['BAB 3','Satu-Satunya','"Aku ingin menjadi udara baginya. Tidak terlihat, tapi tanpaku dia tidak bisa bernapas."'],ob:5},
+{bg:'lab',show:null,tx:`Ruang olimpiade sepulang sekolah. Hanya ada kami bertiga: aku, Arka, dan Dimas yang selalu tertidur di pojok.`},
+{tx:`Arka sedang membuat robot lengan untuk lomba nasional. Sudah tiga hari robot itu bergerak tidak karuan.`},
+{show:'arka',sp:AR,tx:`Sensor jaraknya membaca nilai acak. Aku sudah mengecek semua kabel. Dua kali.`},
+{tx:`Aku tidak mengerti pemrograman. Belum.`},
+{stamp:'Hari ke-140 · 01.20',bg:'kamar',show:null},
+{tx:`Aku menonton 60 jam video tutorial pemrograman dalam dua minggu. Aku menghafal buku panduan sensor itu, halaman per halaman.`},
+{tx:`Aku bahkan membeli sensor yang sama dengan uang tabunganku, dan mengujinya di meja belajar sampai subuh.`},
+{bg:'lab',show:['kirana','arka'],sp:KI,tx:`Arka... coba beri jeda sebentar sebelum sensornya membaca ulang. Mungkin gelombangnya masih memantul.`},
+{tx:`Dia diam lama. Lalu mengetik sesuatu. Robot itu bergerak dengan sempurna.`},
+{sp:AR,tx:`...Bagaimana kamu tahu?`},
+{sp:KI,tx:`Aku cuma menebak.`},
+{ob:10,tx:`Aku tidak menebak. Aku tidak pernah menebak kalau menyangkut dia.`},
+{show:null,tx:`Sejak itu aku menjadi bagian dari semua hal tentang Arka. Termasuk perutnya.`},
+{mini:'bekal'},
+{tx:`Setiap pagi kotak bekal itu kuletakkan di mejanya sebelum dia datang pukul 06.47.`},
+{tx:`Dia tidak pernah bertanya siapa yang membuatnya. Dia hanya memakannya setiap hari, sampai butir nasi terakhir.`},
+{bg:'rs',tx:`Dari percakapan teleponnya yang tak sengaja kudengar, aku tahu ibunya dirawat di rumah sakit. Sakit ginjal. Arka tidak pernah cerita pada siapa pun.`},
+{tx:`Setiap Sabtu aku datang menjenguk. Diam-diam. Aku bilang aku teman sekelas Arka.`},
+{sp:IB,tx:`Arka tidak pernah membawa teman ke sini. Kamu pasti sangat dekat dengannya, ya, Nak?`},
+{show:'kirana',sp:KI,tx:`Iya, Bu. Sangat dekat.`},
+{sp:IB,tx:`Syukurlah. Anak itu... terlalu pintar, sampai lupa caranya punya teman. Tolong jaga dia, ya.`},
+{sp:KI,ob:10,yan:1,tx:`Saya akan selalu menjaganya, Bu. Selalu.`},
+{bg:'lab',show:'arka',stamp:null,sp:AR,tx:`Kirana. Ibuku bilang kamu sering menjenguknya.`},
+{tx:`Jantungku berhenti. Dia marah? Dia tahu?`},
+{sp:AR,tx:`...Terima kasih.`},
+{sp:AR,tx:`Aku tidak mengerti kenapa kamu melakukan semua ini. Tapi... aku tidak keberatan.`},
+{show:null,ob:5,tx:`Dia tidak keberatan. Aku menulis kalimat itu di telapak tanganku dan tidak mencucinya selama tiga hari.`},
+{diary:{date:'Hari ke-171',lines:[
+  `Dia mulai menungguku sebelum pulang. Hanya dua menit, tapi dia menunggu.`,
+  `Aku tahu jadwal minum obat ibunya. Aku tahu nomor sepatunya. Aku tahu dia menangis sendirian di tangga darurat setiap hari Kamis.`,
+  `Tidak ada yang mengenalnya sebaik aku.`,
+  `!Tidak boleh ada yang mengenalnya sebaik aku.`]}},
+
+/* ---------------- BAB 4 ---------------- */
+{card:['BAB 4','Nadia','"Dia tersenyum padanya. Senyum yang seharusnya milikku."'],ob:5},
+{bg:'kelas',show:'nadia',tx:`Nadia Salsabila. Murid pindahan dari Bandung. Juara olimpiade fisika tingkat provinsi.`},
+{sp:NA,tx:`Hai! Kamu Arka, kan? Aku udah baca makalah robotikmu. Keren banget, sumpah!`},
+{show:['nadia','arka'],tx:`Dan Arka... tersenyum.`},
+{tx:`Aku sudah lebih dari 200 hari berada di sisinya. Aku belum pernah melihatnya tersenyum seperti itu.`},
+{show:null,yan:1,tx:`Ada sesuatu di dadaku yang retak. Bunyinya seperti kaca.`},
+{bg:'kamar',chat:{who:'Arka · Story',sub:'2 jam yang lalu',msgs:[
+  {story:{img:'☕ ☕',cap:'diskusi soal termodinamika sampai lupa waktu',views:'Kamu melihat story ini 61 kali'}},
+  {sys:`Kopi hitam tanpa gula. Dan satu latte dengan gambar hati.`},
+  {sys:`Itu bukan untukku.`}]}},
+{tx:`Nadia masuk tim olimpiade menggantikan Dimas. Sekarang ada dua kursi di sebelah Arka.`},
+{yan:1,ob:10,tx:`Satu kursi terlalu banyak.`},
+{stamp:'Hari ke-213'},
+{tx:`Aku menukar lembar latihan Nadia dengan salinan yang sudah kuubah. Sangat sedikit. Cukup untuk membuatnya salah memahami konsep, tanpa dia sadari.`},
+{stamp:'Hari ke-220'},
+{tx:`Aku membuat akun anonim bernama @rahasia.smansa.`},
+{chat:{who:'@rahasia.smansa',sub:'akun anonim · 1.204 pengikut',msgs:[
+  {del:`Nadia anak pindahan itu`},
+  {me:`Anak pindahan dari Bandung itu ternyata pindah karena ketahuan curang waktu olimpiade di sekolah lamanya 👀 makanya baik-baik ke Arka`,time:'15.10'},
+  {sys:`348 suka · 92 komentar`},
+  {them:`HAH SERIUS??`},
+  {them:`pantes deketin arka terus 🤢`},
+  {them:`kasian arka dimanfaatin`}]}},
+{tx:`Itu tidak benar. Tapi kebenaran tidak pernah secepat gosip.`},
+{stamp:'Hari ke-226'},
+{ob:10,tx:`Teman-teman mulai menjauhi Nadia. Tidak ada lagi yang mau duduk dengannya di kantin. Kursi di sebelahnya kosong, sama seperti kursiku dulu.`},
+{stamp:'Hari Seleksi Akhir',bg:'kelas'},
+{sp:PH,tx:`Nadia... nilai latihanmu turun drastis. Dan Bapak menerima laporan soal kejujuranmu. Maaf, Bapak harus mengeluarkanmu dari tim.`},
+{show:'nadia',sp:NA,tx:`Tapi, Pak... saya nggak pernah curang. Saya nggak pernah...`},
+{show:null,tx:`Nadia berlari keluar kelas sambil menangis. Aku menyusulnya ke toilet.`},
+{show:'nadia',sp:NA,tx:`Kirana... kenapa semua orang benci aku? Aku salah apa?`},
+{tx:`Aku memeluknya. Dia menangis di bahuku sampai seragamku basah.`},
+{show:['kirana','nadia'],sp:KI,tx:`Sabar ya, Nad. Aku percaya sama kamu.`},
+{yan:1,ob:15,tx:`Di cermin toilet, aku melihat wajahku sendiri dari balik bahunya.`},
+{yan:1,tx:`Aku sedang tersenyum.`},
+{show:null,diary:{date:'Hari ke-230',lines:[
+  `Nadia pindah sekolah lagi.`,
+  `Aku membelikannya hadiah perpisahan, gantungan kunci berbentuk bintang. Dia memelukku dan bilang aku satu-satunya teman yang tulus.`,
+  `Aku mencoba merasa bersalah. Sungguh, aku mencoba.`,
+  `Tapi yang kurasakan hanya lega.`,
+  `!Kursi di sebelahnya kosong lagi. Milikku lagi.`]}},
+
+/* ---------------- BAB 5 ---------------- */
+{card:['BAB 5','Surat dari Jauh','"Kalau kamu pergi, aku harus bernapas pakai apa?"'],ob:5},
+{bg:'lab',show:'arka',tx:`Pagi itu Arka menerima sebuah email. Aku membaca nama pengirimnya dari balik bahunya.`},
+{tx:`University of Tokyo. Fakultas Teknik. Global Science Scholarship. Tahap akhir: wawancara daring.`},
+{sp:AR,tx:`Kalau lolos wawancara ini, aku berangkat bulan Agustus.`},
+{sp:AR,tx:`Tokyo. Lima ribu kilometer dari sini.`},
+{tx:`Lima ribu delapan ratus empat puluh tiga kilometer. Aku menghitungnya malam itu.`},
+{show:['kirana','arka'],sp:KI,tx:`Selamat, Arka. Kamu pantas mendapatkannya.`},
+{tx:`Itu kalimat paling jujur sekaligus paling bohong yang pernah kuucapkan.`},
+{stamp:'Hari ke-241 · 02.10',bg:'kamar',show:null},
+{tx:`Undangan wawancaranya akan dikirim lewat email. Kalau email itu tidak pernah dibaca, dia tidak akan pernah datang ke wawancara itu.`},
+{tx:`Dan dia tidak akan pernah pergi.`},
+{tx:`Aku butuh kata sandinya. Selama tiga minggu aku duduk di sebelahnya, memperhatikan jarinya setiap kali dia membuka laptop.`},
+{mini:'pola'},
+{stamp:'Hari ke-262 · 23.41'},
+{tx:`Email itu masuk pukul 23.41. Undangan wawancara. Batas konfirmasi: besok pukul 12.00 siang.`},
+{tx:`Aku menyelinap ke ruang lab dengan kunci cadangan yang dititipkan Pak Hendra padaku. Laptop Arka selalu dia tinggalkan di sana.`},
+{tx:`Jariku gemetar di atas tombol hapus.`},
+{ch:[
+  {t:`Hapus.`,ob:10,r:`Terhapus. Seperti tidak pernah ada.`},
+  {t:`Hapus. Lalu kosongkan juga folder sampahnya.`,ob:15,r:`Terhapus. Dua kali. Tidak ada jejak. Tidak ada jalan kembali.`}]},
+{tx:`Lalu aku menangis sampai pagi di lantai lab yang dingin.`},
+{yan:1,tx:`Bukan karena menyesal. Karena lega. Dia tidak akan pergi.`},
+{stamp:'Dua minggu kemudian',bg:'lab'},
+{show:'arka',sp:AR,tx:`Aneh. Mereka tidak pernah menghubungiku untuk wawancara.`},
+{sp:AR,tx:`Status di sistem: "Tidak merespons undangan." Beasiswaku gugur.`},
+{tx:`Dia menatap layar itu lama. Tidak marah. Tidak menangis. Hanya diam, seperti sedang menghitung sesuatu.`},
+{show:['kirana','arka'],sp:KI,tx:`Mungkin ini tanda kamu harus tetap di sini, Arka. Di dekat ibumu. Di dekat... kami.`},
+{sp:AR,tx:`...Mungkin.`},
+{tx:`Lalu dia mengeluarkan buku catatan kecil bersampul hitam dari sakunya. Dan menulis sesuatu.`},
+{show:null,ob:10,tx:`Aku tidak bisa melihat apa yang dia tulis. Untuk pertama kalinya, ada sesuatu tentang Arka yang tidak kuketahui.`},
+{diary:{date:'Hari ke-276',lines:[
+  `Dia tetap di sini. Bersamaku.`,
+  `Tapi dia mulai menulis di buku hitam itu setiap kali aku datang.`,
+  `Apa yang dia tulis? Tentang aku? Dia memikirkanku?`,
+  `!Aku harus tahu. Aku HARUS tahu.`,
+  `Aku tidak bisa tidur kalau masih ada bagian dirinya yang bukan milikku.`]}},
+
+/* ---------------- BAB 6 ---------------- */
+{card:['BAB 6','Q.E.D.','"Quod erat demonstrandum. Apa yang harus dibuktikan, telah terbukti."'],ob:5},
+{stamp:'Hari ke-290 · 16.50',bg:'atap',show:null},
+{tx:`Arka mengajakku ke atap sekolah. Pertama kalinya dia mengajakku ke mana pun.`},
+{tx:`Langit oranye. Angin sore. Aku memakai jepit rambut merah yang dulu pernah dia bilang "warnanya bagus". Dia tidak ingat. Aku ingat.`},
+{show:'arka',sp:AR,tx:`Kirana. Aku sudah menghitung sesuatu selama tiga bulan.`},
+{tx:`Dia membuka buku hitam itu, dan menyerahkannya padaku.`},
+{note:{title:'OBSERVASI — K.M.',lines:[
+  `14/01  Payung dikembalikan. Merek sama. Nomor seri berbeda.`,
+  `Feb–Mei  Nilai fisika K. naik 40 poin. Lingkar hitam di mata: 4 bulan.`,
+  `Agustus  Pensil bekasku hilang dari tempat sampah kelas. 37 buah.`,
+  `Sept  Kata Ibu: "Temanmu datang tiap Sabtu." Aku tidak pernah memberi tahu siapa pun soal Ibu.`,
+  `Okt  Lembar latihan N. ditukar. Hanya 3 orang punya akses ke lemari tim.`,
+  `Okt  @rahasia.smansa selalu aktif pukul 15.10 dari Wi-Fi perpustakaan. K. ada di perpustakaan pukul 15.00–16.00.`,
+  `Nov  Email Todai dibuka 23.47, dihapus 23.48. Laptop di lab. Kunci lab: aku, Pak Hendra, K.`,
+  `*KESIMPULAN: Semua variabel menunjuk ke satu titik.`]}},
+{sp:AR,tx:`Payung itu. Nadia. Ibuku. Beasiswaku.`},
+{sp:AR,tx:`Semuanya kamu, kan?`},
+{tx:`Angin berhenti. Atau mungkin aku yang berhenti bernapas.`},
+{tx:`Seharusnya aku menyangkal. Aku sudah menyiapkan 14 versi alasan untuk saat seperti ini.`},
+{tx:`Tapi dia menatapku. Benar-benar menatapku. Dan aku tidak sanggup berbohong pada satu-satunya orang yang akhirnya benar-benar melihatku.`},
+{show:['kirana','arka'],sp:KI,yan:1,tx:`Iya. Semuanya aku.`},
+{sp:KI,yan:1,tx:`Aku belajar fisika untukmu. Aku belajar pemrograman untukmu. Aku menjual kalung nenekku. Aku tidak tidur selama empat bulan.`},
+{sp:KI,yan:1,tx:`Aku menjenguk ibumu setiap Sabtu. Aku menghafal semua yang kamu suka. Aku menyingkirkan semua yang bisa mengambilmu dariku.`},
+{sp:KI,yan:1,ob:10,tx:`Semua yang kulakukan... semuanya untukmu, Arka. Hanya kamu.`},
+{tx:`Arka menatapku lama sekali. Wajahnya tidak bisa kubaca. Untuk pertama kalinya, aku tidak bisa membacanya.`},
+{sp:AR,tx:`Minggu lalu aku mengirim email ke Tokyo. Dengan bukti bahwa akunku diakses orang lain.`},
+{sp:AR,tx:`Mereka memberiku kesempatan kedua. Aku berangkat bulan depan.`},
+{sp:AR,tx:`Selamat tinggal, Kirana.`},
+{show:null,tx:`Dia berjalan pergi. Dia tidak menoleh. Tidak sekali pun.`},
+{tx:`Aku berdiri di atap itu sampai langit gelap. Sampai satpam datang dan mengusirku.`},
+{tx:`Malam itu aku tidak menangis.`},
+{yan:1,tx:`Aku mengambil buku catatan baru. Dan mulai menghitung.`},
+{diary:{date:'Hari ke-291',lines:[
+  `Dia pikir dia sudah memecahkanku. Dia pikir ini sudah selesai.`,
+  `Lima ribu delapan ratus empat puluh tiga kilometer.`,
+  `Aku pernah menaikkan nilaiku 40 poin dalam 4 bulan. Aku bisa belajar bahasa Jepang dalam setahun. Aku bisa bekerja. Aku bisa menunggu.`,
+  `!Ke mana pun kamu pergi, Arka.`,
+  `~Ke mana pun. Ke mana pun. Ke mana pun. Ke mana pun.`]}},
+
+/* ---------------- EPILOG ---------------- */
+{card:['EPILOG','Tiga Tahun Kemudian','"Ada hal-hal yang tidak bisa dihitung, bahkan oleh seorang jenius."'],ob:5},
+{stamp:'Tahun ke-1',bg:'kamar'},
+{tx:`Aku bekerja di toko roti mulai pukul lima pagi. Malamnya aku belajar bahasa Jepang. Huruf-huruf hiragana kutempel di dinding kamar, di antara foto-fotonya.`},
+{stamp:'Tahun ke-2',bg:'kelas'},
+{tx:`Aku diterima di fakultas teknik dengan peringkat satu. Dosen-dosen bilang aku jenius. Aku hanya tersenyum.`},
+{tx:`Mereka tidak tahu aku cuma sedang mengejar seseorang.`},
+{stamp:'Tahun ke-3',bg:'kamar'},
+{tx:`Global Science Scholarship. University of Tokyo. Nama yang tertera di surat penerimaan itu: Kirana Maheswari.`},
+{stamp:'Tokyo · 14 Januari · 22.14',bg:'tokyo'},
+{tx:`Hujan turun di Tokyo malam ini. Tepat tiga tahun sejak hari pertama itu. Aku memastikan tanggalnya.`},
+{tx:`Aku tahu alamat asramanya sejak delapan bulan lalu. Aku tahu dia pulang dari laboratorium pukul 22.00. Aku tahu dia masih minum kopi hitam tanpa gula.`},
+{tx:`Aku mengetuk pintunya.`},
+{show:'arka',tx:`Pintu terbuka. Dia lebih tinggi sekarang. Kacamatanya baru. Tapi matanya... masih sama.`},
+{sp:AR,tx:`...Kirana?`},
+{tx:`Aku mengangkat payung hitam di tanganku. Payung yang sama. Yang tidak pernah kukembalikan.`},
+{show:['kirana','arka'],sp:KI,yan:1,ob:10,tx:`Kamu lupa payungmu, Arka.`},
+{tx:`Dia tidak menutup pintu.`},
+{tx:`Dia hanya menatapku, lama sekali. Seperti sedang mencoba memecahkan soal yang tidak punya jawaban.`},
+{sp:AR,tx:`...Masuklah. Kamu basah.`},
+{show:null,note:{title:'HALAMAN TERAKHIR',lines:[
+  `Variabel X: Kirana.`,
+  ``,
+  `Tidak bisa dihitung.`,
+  `Tidak bisa diprediksi.`,
+  `*Tidak bisa dilupakan.`]}},
+{end:1}
+];
+
+/* obsesi diskalakan supaya baru penuh 100% di akhir cerita */
+(function(){let t=0;SCRIPT.forEach(n=>{if(n.ob)t+=n.ob;if(n.ch)t+=Math.max(...n.ch.map(c=>c.ob||0));});OBK=100/t;})();
+/* ============ ENGINE ============ */
+let idx=0,typing=false,full='',tTimer=null,curShow=null,afterResp=false;
+function setChars(v){
+  curShow=v;const arr=v==null?[]:Array.isArray(v)?v:[v];
+  ['kirana','arka','nadia'].forEach(k=>{
+    const el=$('s-'+k),i=arr.indexOf(k);
+    el.classList.toggle('on',i>=0);el.classList.remove('l','r','dim');
+    if(arr.length===2&&i>=0)el.classList.add(i===0?'l':'r');
+  });
+}
+function dimOthers(sp){
+  const arr=Array.isArray(curShow)?curShow:[];
+  if(arr.length<2)return;
+  const map={Kirana:'kirana',Arka:'arka',Nadia:'nadia'};
+  arr.forEach(k=>$('s-'+k).classList.toggle('dim',!!map[sp]&&map[sp]!==k));
+}
+function run(){
+  const n=SCRIPT[idx];if(!n)return;
+  afterResp=false;
+  if(n.bg)setBg(n.bg);
+  if('show' in n)setChars(n.show);
+  document.body.classList.toggle('yan',!!n.yan);
+  if(n.ob&&!n.card)addOb(n.ob);
+  $('choices').innerHTML='';$('next').style.display='none';
+  if(n.card)return showCard(n);
+  if(n.stamp)return showStamp(n.stamp);
+  if(n.chat){hideDlg();return showChat(n.chat);}
+  if(n.diary){hideDlg();return showDiary(n.diary);}
+  if(n.note){hideDlg();return showNote(n.note);}
+  if(n.mini){hideDlg();return MINI[n.mini]();}
+  if(n.end)return showEnd();
+  $('dlg').classList.add('on');
+  if(n.ch){store(SAVE,{idx,S,bg:scene,show:curShow});$('text').textContent='';$('name').style.display='none';return showChoices(n.ch);}
+  typeText(n.sp||'',n.tx);
+}
+function next(){idx++;run();}
+function hideDlg(){$('dlg').classList.remove('on');}
+function typeText(sp,tx){
+  const nm=$('name');
+  if(sp){nm.style.display='block';nm.textContent=sp;nm.style.color=sp===KI?'#ffb3c6':sp===AR?'#9fd8ff':sp===NA?'#ffd27a':'#ddd';}
+  else nm.style.display='none';
+  dimOthers(sp);
+  const el=$('text');el.className=sp?'':'think';
+  full=tx;let i=0;typing=true;clearInterval(tTimer);
+  tTimer=setInterval(()=>{i++;el.textContent=full.slice(0,i);if(i%3===0)tick();if(i>=full.length)finishType();},22);
+}
+function finishType(){clearInterval(tTimer);typing=false;$('text').textContent=full;$('next').style.display='block';}
+function advance(){
+  if(!$('dlg').classList.contains('on'))return;
+  const n=SCRIPT[idx];
+  if(n.ch&&!afterResp)return;
+  if(typing){finishType();return;}
+  next();
+}
+function showChoices(ch){
+  ch.forEach(c=>{
+    const b=document.createElement('button');b.textContent=c.t;
+    b.onclick=e=>{e.stopPropagation();S.log.push(c.t);if(c.ob)addOb(c.ob);$('choices').innerHTML='';note1(659,.05);
+      if(c.r){afterResp=true;typeText('',c.r);}else next();};
+    $('choices').appendChild(b);
+  });
+}
+$('dlg').addEventListener('click',advance);
+document.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!$('title').classList.contains('on')){e.preventDefault();
+  if($('dlg').classList.contains('on'))advance();else if(ovClick)ovClick();}});
+let ovClick=null;
+
+function showCard(n){
+  hideDlg();const c=n.card;S.chap=c[0]+' · '+c[1];updateHUD();
+  store(SAVE,{idx,S,bg:scene,show:curShow});
+  $('cN').textContent=c[0];$('cS').textContent=c[1];$('cQ').textContent=c[2];
+  ['cN','cS','cQ'].forEach(x=>{const e=$(x);e.style.animation='none';void e.offsetWidth;e.style.animation='';});
+  const cd=$('card');cd.classList.add('on');note1(220,.1);
+  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(t);cd.classList.remove('on');ovClick=null;if(n.ob)addOb(n.ob);next();};
+  const t=setTimeout(fin,4500);cd.onclick=fin;ovClick=fin;
+}
+function showStamp(txt){
+  hideDlg();const st=$('stamp'),d=$('stT');d.textContent=txt;d.style.animation='none';void d.offsetWidth;d.style.animation='';
+  st.classList.add('on');typeClick();
+  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(t);st.classList.remove('on');ovClick=null;next();};
+  const t=setTimeout(fin,2300);st.onclick=fin;ovClick=fin;
+}
+/* ---- phone ---- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function showChat(c){
+  const ov=$('phone');$('pName').textContent=c.who;$('pAva').textContent=c.who.replace('@','')[0].toUpperCase();$('pSub').textContent=c.sub||'online';
+  $('pMsgs').innerHTML='';$('pInput').textContent='';ov.classList.add('on');
+  let i=0,busy=false;
+  const step=async()=>{
+    if(busy)return;
+    if(i>=c.msgs.length){ov.classList.remove('on');ov.onclick=null;ovClick=null;next();return;}
+    busy=true;$('pHint').textContent='...';await playMsg(c.msgs[i++]);busy=false;
+    $('pHint').textContent=i>=c.msgs.length?'ketuk untuk menutup HP':'ketuk untuk lanjut';
+  };
+  ov.onclick=step;ovClick=step;step();
+}
+function bub(cls,html){const b=document.createElement('div');b.className='bub '+cls;b.innerHTML=html;$('pMsgs').appendChild(b);$('pMsgs').scrollTop=1e6;return b;}
+async function playMsg(m){
+  const inp=$('pInput');
+  if(m.del!=null||m.me!=null){
+    const s=m.del!=null?m.del:m.me;
+    for(let k=1;k<=s.length;k++){inp.textContent=s.slice(0,k);if(k%2)typeClick();await sleep(32);}
+    await sleep(m.del!=null?700:300);
+    if(m.del!=null){for(let k=s.length;k>=0;k--){inp.textContent=s.slice(0,k);await sleep(12);}}
+    else{inp.textContent='';bub('me',esc(s)+`<small>${m.time||''} ✓✓</small>`);note1(1046,.03);}
+  }else if(m.sys!=null){bub('sys',esc(m.sys));}
+  else if(m.wait!=null){const b=bub('them typing','mengetik...');await sleep(1600);b.remove();const b2=bub('them typing','mengetik...');await sleep(1400);b2.remove();}
+  else if(m.story){const d=document.createElement('div');d.className='story';d.innerHTML=`<div class="img">${m.story.img}</div><div class="cap">${esc(m.story.cap)}</div><div class="vw">👁 ${esc(m.story.views)}</div>`;$('pMsgs').appendChild(d);}
+  else if(m.them!=null){const b=bub('them typing','mengetik...');await sleep(900);b.remove();bub('them',esc(m.them)+`<small>${m.time||''}</small>`);note1(784,.03);}
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+/* ---- diary / note ---- */
+function revealLines(container,tapEl,ovEl,done){
+  const ps=[...container.querySelectorAll('p')];let k=0,fin=false;
+  const tm=setInterval(()=>{if(k<ps.length){ps[k++].classList.add('on');pageTurn();}else{clearInterval(tm);fin=true;tapEl.classList.add('on');}},900);
+  const click=()=>{if(!fin){clearInterval(tm);ps.forEach(p=>p.classList.add('on'));fin=true;tapEl.classList.add('on');return;}
+    ovEl.classList.remove('on');ovEl.onclick=null;ovClick=null;tapEl.classList.remove('on');done();};
+  ovEl.onclick=click;ovClick=click;
+}
+function showDiary(d){
+  const p=$('dPaper');
+  p.innerHTML=`<div class="dt">${d.date}</div>`+d.lines.map(l=>l[0]==='!'?`<p class="red">${esc(l.slice(1))}</p>`:l[0]==='~'?`<p class="scrib">${esc(l.slice(1))}</p>`:`<p>${esc(l)}</p>`).join('');
+  $('diary').classList.add('on');revealLines(p,$('dTap'),$('diary'),next);
+}
+function showNote(nt){
+  const g=$('nGrid');
+  g.innerHTML=`<h3>${nt.title}</h3>`+nt.lines.map(l=>l[0]==='*'?`<p class="big">${esc(l.slice(1))}</p>`:`<p>${esc(l)||'&nbsp;'}</p>`).join('');
+  $('note').classList.add('on');revealLines(g,$('nTap'),$('note'),next);
+}
+
+/* ============ MINI GAMES ============ */
+const MINI={};
+function openMini(html){const m=$('mini');m.innerHTML=html;m.classList.add('on');return m;}
+function closeMini(){$('mini').classList.remove('on');$('lidT').style.height=$('lidB').style.height='0';next();}
+
+MINI.belajar=()=>{
+  openMini(`<div class="mt">Malam Tanpa Tidur</div>
+  <div class="md">Kantuk terus menyerang. Ketuk tombol untuk menjaga mata Kirana tetap terbuka. Dia hanya bisa belajar selama matanya terbuka.</div>
+  <div class="mrow">
+    <div class="mcol"><div class="lbl">🕯 JAM: <b id="bJam">22.00</b></div><div class="lbl">FOKUS</div><div class="bar"><i id="bF" style="background:linear-gradient(90deg,#ffd27a,#ff7a98)"></i></div>
+    <div class="lbl">PROGRES MALAM INI</div><div class="bar"><i id="bP" style="background:linear-gradient(90deg,#7ad8ff,#c0f0ff)"></i></div>
+    <div class="lbl">SOAL TERJAWAB: <b id="bS">0</b></div></div>
+    <button class="bigbtn" id="bBtn">BUKA<br>MATA!</button>
+  </div><div id="mMsg"></div><div class="btns"><button class="btn" id="bGo">MULAI BELAJAR</button></div>`);
+  let f=75,p=0,t=0,sleepT=0,last,run=false;
+  const thoughts=['Satu soal lagi. Satu soal lagi untuk Arka.','Kursi di sebelahnya. Bayangkan kursi di sebelahnya.','Jangan tidur. Orang lemah tidak pantas untuknya.','F = ma. Arka. F = ma. Arka.','Kalau aku gagal, dia tidak akan pernah melihatku.'];
+  const loop=now=>{
+    if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+    if(sleepT>0){sleepT-=dt;if(sleepT<=0){f=55;$('mMsg').textContent='"Bangun. Arka tidak akan menunggu orang lemah."';}}
+    else{f-=(13+t*.7)*dt;if(f<=0){f=0;sleepT=1.6;$('mMsg').textContent='Zzz... Kirana tertidur...';thump();}
+      if(f>30)p+=7*dt;}
+    if(Math.random()<dt*.35&&sleepT<=0)$('mMsg').textContent='"'+thoughts[Math.floor(Math.random()*thoughts.length)]+'"';
+    const cl=Math.max(0,1-f/100);$('lidT').style.height=$('lidB').style.height=(sleepT>0?50:cl*46)+'vh';
+    $('bF').style.width=f+'%';$('bP').style.width=Math.min(100,p)+'%';
+    const mins=22*60+Math.floor(Math.min(100,p)/100*390),hh=Math.floor(mins/60)%24,mm=mins%60;
+    $('bJam').textContent=String(hh).padStart(2,'0')+'.'+String(mm).padStart(2,'0');$('bS').textContent=Math.floor(p*.27);
+    if(p>=100){run=false;$('lidT').style.height=$('lidB').style.height='0';$('mMsg').textContent='Pukul 04.30. Satu malam selesai. Masih ada 121 malam lagi.';
+      const b=document.createElement('button');b.className='btn';b.textContent='LANJUT';b.onclick=closeMini;$('mini').querySelector('.btns').appendChild(b);return;}
+    requestAnimationFrame(loop);
+  };
+  $('bBtn').onclick=()=>{if(!run||sleepT>0)return;f=Math.min(100,f+12);};
+  $('bGo').onclick=()=>{$('bGo').remove();run=true;last=performance.now();requestAnimationFrame(loop);};
+};
+
+MINI.bekal=()=>{
+  const items=[
+    {e:'🍳',n:'Telur dadar tanpa bawang',ok:1},{e:'☕',n:'Kopi hitam tanpa gula',ok:1},{e:'🟫',n:'Tempe goreng kering',ok:1},
+    {e:'🍅',n:'Sambal tomat',w:'Bukan. Dia benci tomat. Aku tahu. Aku SELALU tahu.'},
+    {e:'🍤',n:'Udang goreng tepung',w:'Udang?! Dia alergi udang. Aku hampir menyakitinya. Bodoh. Bodoh. Bodoh.'},
+    {e:'🧋',n:'Teh susu manis',w:'Dia tidak suka yang manis. Kecuali aku, mungkin. Suatu hari nanti.'}
+  ].sort(()=>Math.random()-.5);
+  openMini(`<div class="mt">Bekal untuk Arka</div><div class="md">Pukul 05.10 pagi. Pilih 3 isi bekal yang paling sesuai dengan kesukaan Arka. Kirana sudah menghafal semuanya. Kamu juga, kan?</div>
+  <div class="food" id="fd"></div><div id="mMsg"></div><div class="btns" id="fb"></div>`);
+  let got=0;
+  items.forEach(it=>{const b=document.createElement('button');b.innerHTML=`<span>${it.e}</span>${it.n}`;
+    b.onclick=()=>{if(b.disabled)return;b.disabled=true;
+      if(it.ok){b.classList.add('ok');got++;note1(880,.05);$('mMsg').textContent=got<3?'"Iya. Dia suka ini."':'"Sempurna. Seperti biasa. Seperti setiap hari."';
+        if(got===3){const c=document.createElement('button');c.className='btn';c.textContent='TARUH DI MEJANYA';c.onclick=closeMini;$('fb').appendChild(c);
+          [...$('fd').children].forEach(x=>x.disabled=true);}}
+      else{b.classList.add('no');thump();$('mMsg').textContent='"'+it.w+'"';}};
+    $('fd').appendChild(b);});
+};
+
+MINI.pola=()=>{
+  openMini(`<div class="mt">Jari-Jari Arka</div><div class="md">Setiap hari Kirana memperhatikan urutan tombol yang ditekan jari Arka. Hafalkan urutan yang menyala, lalu ulangi.</div>
+  <div class="mrow"><div class="mcol" style="text-align:center"><div class="lbl" id="pDay" style="text-align:center">HARI KE-242</div><div class="lbl" id="pSt" style="text-align:center">Perhatikan...</div></div>
+  <div class="keys wait" id="kp"></div></div><div id="mMsg"></div><div class="btns" id="pb"></div>`);
+  const sym=['α','β','γ','δ','ε','θ','λ','π','Ω'];
+  sym.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.dataset.i=i;$('kp').appendChild(b);});
+  const keys=[...$('kp').children];let round=0,day=242,seq=[],pos=0;
+  const lens=[4,5,6];
+  const lit=(i,ms)=>new Promise(r=>{keys[i].classList.add('lit');note1(440+i*55,.04);setTimeout(()=>{keys[i].classList.remove('lit');setTimeout(r,140);},ms);});
+  const play=async()=>{
+    $('kp').classList.add('wait');$('pDay').textContent='HARI KE-'+day;$('pSt').textContent='Arka membuka laptopnya... perhatikan jarinya.';
+    seq=Array.from({length:lens[round]},()=>Math.floor(Math.random()*9));pos=0;
+    await sleep(700);for(const i of seq)await lit(i,430);
+    $('pSt').textContent='Sekarang ulangi.';$('kp').classList.remove('wait');
+  };
+  keys.forEach(b=>b.onclick=async()=>{
+    const i=+b.dataset.i;b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),150);note1(440+i*55,.04);
+    if(i===seq[pos]){pos++;if(pos===seq.length){round++;day+=6;$('kp').classList.add('wait');
+        if(round>=3){$('pSt').textContent='Aku sudah tahu seluruhnya.';$('mMsg').textContent='"Tanggal lahir ibunya, lalu nama ilmuwan favoritnya. Tentu saja. Aku tahu dua-duanya."';
+          const c=document.createElement('button');c.className='btn';c.textContent='LANJUT';c.onclick=closeMini;$('pb').appendChild(c);}
+        else{$('mMsg').textContent='"Sedikit lagi. Besok aku perhatikan lagi."';await sleep(1200);$('mMsg').textContent='';play();}}}
+    else{$('kp').classList.add('wait');thump();day+=1;$('mMsg').textContent='"Dia menutup laptopnya terlalu cepat. Besok. Aku akan mencoba lagi besok."';await sleep(1500);$('mMsg').textContent='';play();}
+  });
+  play();
+};
+
+/* ============ END ============ */
+function showEnd(){
+  hideDlg();try{localStorage.removeItem(SAVE);}catch(e){}
+  $('eD').innerHTML='Kirana tidak pernah berhenti.<br>Tidak saat nilainya 68. Tidak saat hidungnya berdarah. Tidak saat Arka pergi tanpa menoleh.<br><br>Beberapa orang menyebutnya cinta.<br>Beberapa orang menyebutnya penyakit.<br>Kirana hanya menyebutnya: <b>Arka</b>.';
+  $('eS').innerHTML=`Hari mengejar Arka ........ 1.096<br>Soal fisika dikerjakan ..... 3.000<br>Pensil Arka yang disimpan .. 37<br>Kotak bekal dibuat ......... 214<br>Kilometer yang ditempuh .... 5.843<br>Obsesi Kirana .............. ${S.ob}%`;
+  setTimeout(()=>$('end').classList.add('on'),500);note1(220,.1);
+}
+function newGame(){resetState();setChars(null);updateHUD();$('title').classList.remove('on');$('end').classList.remove('on');$('hud').classList.add('on');idx=0;run();}
+$('again').onclick=newGame;
+$('toTitle').onclick=()=>{$('end').classList.remove('on');$('hud').classList.remove('on');showTitle();};
+
+/* ============ BACKGROUND ============ */
+const cv=$('bg'),cx=cv.getContext('2d');let W,Hh,DPR;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;Hh=innerHeight;cv.width=W*DPR;cv.height=Hh*DPR;cx.setTransform(DPR,0,0,DPR,0,0);gen();}
+addEventListener('resize',resize);
+const SC={
+ hujan:{sky:['#2a3040','#3a4252','#1a1e28'],p:'rain'},
+ kamar:{sky:['#0c0c1c','#141428','#0a0a14'],p:'dust'},
+ kelas:{sky:['#5a3a22','#8a5a34','#3a2414'],p:'dust'},
+ perpus:{sky:['#2a1c12','#3a2818','#1a120a'],p:'dust'},
+ lab:{sky:['#060a14','#0c1424','#04060c'],p:'dust'},
+ rs:{sky:['#bcd0c8','#9ab4aa','#6a8078'],p:'dust'},
+ atap:{sky:['#3a1a4a','#d2603a','#ffb05a'],p:'dust'},
+ tokyo:{sky:['#05060f','#10142a','#1a0a1a'],p:'rain'}
+};
+let scene='hujan',parts=[],G={};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function setBg(s){if(s===scene&&parts.length)return;scene=s;gen();audioScene();}
+function gen(){
+  G={ph:[],bld:[],neon:[],shelf:[]};
+  for(let i=0;i<110;i++)G.ph.push({x:rnd(.04,.96),y:rnd(.06,.62),r:rnd(-.25,.25),s:rnd(.8,1.2)});
+  for(let i=0;i<14;i++)G.bld.push({x:rnd(0,1),w:rnd(.05,.12),h:rnd(.25,.7)});
+  for(let i=0;i<18;i++)G.neon.push({x:rnd(0,1),y:rnd(.1,.6),w:rnd(10,40),h:rnd(30,90),c:['#ff2a6a','#2ad0ff','#ffd02a','#b04aff'][i%4]});
+  parts=[];const t=SC[scene].p,n=t==='rain'?160:40;
+  for(let i=0;i<n;i++)parts.push(np(t,true));
+}
+function np(t,init){
+  if(t==='rain')return{t,x:rnd(-50,W+50),y:init?rnd(-Hh,Hh):rnd(-60,-10),v:rnd(9,15),l:rnd(10,22)};
+  return{t,x:rnd(0,W),y:init?rnd(0,Hh):Hh+5,vx:rnd(-.15,.15),vy:rnd(-.3,-.05),r:rnd(.6,1.8),a:rnd(.2,.6)};
+}
+function grad(c){const g=cx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,c[0]);g.addColorStop(.6,c[1]);g.addColorStop(1,c[2]);return g;}
+function glow(x,y,r,col,a){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');cx.globalAlpha=a;cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2);cx.globalAlpha=1;}
+let T=0;
+function draw(){
+  T+=1/60;const c=SC[scene];cx.fillStyle=grad(c.sky);cx.fillRect(0,0,W,Hh);
+  const fl=Hh*.74;
+  if(scene==='hujan'){
+    cx.fillStyle='#4a5262';cx.fillRect(W*.05,Hh*.18,W*.9,Hh*.5);
+    cx.fillStyle='#2e3442';for(let r=0;r<3;r++)for(let i=0;i<10;i++){cx.fillStyle=(i+r)%4===0?'#c8b46a55':'#2e3442';cx.fillRect(W*.08+i*W*.087,Hh*.22+r*Hh*.14,W*.06,Hh*.09);}
+    cx.fillStyle='#1c2028';cx.fillRect(W*.2,Hh*.3,W*.05,fl-Hh*.3);cx.fillRect(W*.75,Hh*.3,W*.05,fl-Hh*.3);
+    cx.strokeStyle='#1c2028';cx.lineWidth=3;for(let x=W*.25;x<W*.75;x+=14){cx.beginPath();cx.moveTo(x,Hh*.46);cx.lineTo(x,fl);cx.stroke();}
+    cx.fillRect(W*.25,Hh*.46,W*.5,5);
+    cx.fillStyle='#14161c';cx.fillRect(0,fl,W,Hh-fl);
+    cx.globalAlpha=.15;cx.fillStyle='#8aa';cx.fillRect(0,fl,W,3);cx.globalAlpha=1;
+  }else if(scene==='kamar'){
+    cx.fillStyle='#1a1a30';cx.fillRect(W*.08,Hh*.12,W*.22,Hh*.36);cx.fillStyle='#0a0a18';cx.fillRect(W*.085,Hh*.13,W*.21,Hh*.34);
+    glow(W*.2,Hh*.22,60,'#dde',.5);cx.fillStyle='#eef';cx.beginPath();cx.arc(W*.2,Hh*.22,14,0,7);cx.fill();
+    cx.strokeStyle='#1a1a30';cx.lineWidth=3;cx.beginPath();cx.moveTo(W*.19,Hh*.12);cx.lineTo(W*.19,Hh*.48);cx.moveTo(W*.08,Hh*.3);cx.lineTo(W*.3,Hh*.3);cx.stroke();
+    const n=Math.floor(S.ob/100*G.ph.length);
+    if(S.ob>55){cx.strokeStyle='#c0102a99';cx.lineWidth=1.2;cx.beginPath();for(let i=0;i<Math.min(n,40);i+=2){const a=G.ph[i],b=G.ph[i+1];if(!b)break;cx.moveTo(a.x*W+W*.0,a.y*Hh);cx.lineTo(b.x*W,b.y*Hh);}cx.stroke();}
+    for(let i=0;i<n;i++){const p=G.ph[i];if(p.x<.32&&p.y<.5)continue;cx.save();cx.translate(p.x*W,p.y*Hh);cx.rotate(p.r);const s=16*p.s*Math.min(1.3,Hh/450);
+      cx.fillStyle='#eee6dc';cx.fillRect(-s/2,-s*.65,s,s*1.3);cx.fillStyle='#3a3440';cx.fillRect(-s/2+2,-s*.65+2,s-4,s);
+      cx.fillStyle='#1a1418';cx.beginPath();cx.arc(0,-s*.25,s*.18,0,7);cx.fill();cx.fillRect(-s*.25,-s*.08,s*.5,s*.35);
+      if(S.ob>75&&i%5===0){cx.strokeStyle='#d0102a';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,-s*.1,s*.4,0,7);cx.stroke();}
+      cx.restore();}
+    cx.fillStyle='#08080e';cx.fillRect(0,fl,W,Hh-fl);
+    cx.fillStyle='#1e1a22';cx.fillRect(W*.58,fl-Hh*.05,W*.38,Hh*.05);
+    const lx=W*.86,ly=fl-Hh*.16;glow(lx,ly+20,Hh*.45,'#ffc070',.45);
+    cx.fillStyle='#ffe0a0';cx.beginPath();cx.moveTo(lx-16,ly);cx.lineTo(lx+16,ly);cx.lineTo(lx+8,ly-16);cx.lineTo(lx-8,ly-16);cx.fill();
+    cx.fillStyle='#333';cx.fillRect(lx-2,ly,4,Hh*.11);
+    cx.fillStyle='#f0ead8';for(let i=0;i<4;i++)cx.fillRect(W*.62+i*14,fl-Hh*.05-6-i*3,40,5);
+  }else if(scene==='kelas'){
+    for(let i=0;i<3;i++){const x=W*(.62+i*.12);cx.fillStyle='#ffd9a0';cx.fillRect(x,Hh*.12,W*.09,Hh*.36);glow(x+W*.045,Hh*.3,Hh*.4,'#ffc070',.25);}
+    cx.fillStyle='#1e3a2c';cx.fillRect(W*.06,Hh*.14,W*.48,Hh*.32);cx.strokeStyle='#6a4a2a';cx.lineWidth=6;cx.strokeRect(W*.06,Hh*.14,W*.48,Hh*.32);
+    cx.fillStyle='#e8f0e8cc';cx.font=`italic ${Math.round(Hh*.04)}px Lora,serif`;
+    cx.fillText('F = m·a',W*.09,Hh*.22);cx.fillText('E = mc²',W*.3,Hh*.25);cx.fillText('∮ B·dA = 0',W*.1,Hh*.33);cx.fillText('λ = h / p',W*.34,Hh*.38);
+    cx.globalAlpha=.08;cx.fillStyle='#fff';cx.beginPath();cx.moveTo(W*.62,Hh*.12);cx.lineTo(W*.98,Hh*.12);cx.lineTo(W*.7,Hh);cx.lineTo(W*.2,Hh);cx.fill();cx.globalAlpha=1;
+    cx.fillStyle='#2a1a10';for(let i=0;i<5;i++){cx.fillRect(W*(.04+i*.2),fl,W*.15,Hh*.04);cx.fillRect(W*(.05+i*.2),fl,6,Hh*.2);cx.fillRect(W*(.18+i*.2),fl,6,Hh*.2);}
+    cx.fillStyle='#1a1008';cx.fillRect(0,fl+Hh*.18,W,Hh);
+  }else if(scene==='perpus'){
+    for(let s=0;s<4;s++){const x=W*(.02+s*.25);cx.fillStyle='#1a0e06';cx.fillRect(x,Hh*.08,W*.22,fl-Hh*.08);
+      for(let r=0;r<5;r++){let bx=x+6;while(bx<x+W*.22-8){const bw=rnd(5,12);cx.fillStyle=['#6a2a1a','#2a4a6a','#5a5a2a','#3a2a4a','#7a6a4a'][Math.floor((bx*7+r*13)%5)];cx.fillRect(bx,Hh*.1+r*(fl-Hh*.1)/5+4,bw-1,(fl-Hh*.1)/5-8);bx+=bw;}}}
+    glow(W*.5,Hh*.3,Hh*.6,'#ffc070',.2);cx.fillStyle='#120a04';cx.fillRect(0,fl,W,Hh);
+  }else if(scene==='lab'){
+    for(let i=0;i<4;i++){const x=W*(.08+i*.23),y=Hh*.34;cx.fillStyle='#0a1a2a';cx.fillRect(x,y,W*.16,Hh*.18);cx.fillStyle='#1af2';cx.fillRect(x+4,y+4,W*.16-8,Hh*.18-8);
+      cx.fillStyle='#6cf';for(let l=0;l<5;l++)cx.fillRect(x+10,y+12+l*Hh*.028,(W*.16-24)*((l*37+i*11)%10/10*.7+.3),2);glow(x+W*.08,y+Hh*.09,Hh*.25,'#3af',.18);}
+    cx.strokeStyle='#8899aa';cx.lineWidth=8;cx.lineCap='round';const a=Math.sin(T*.8)*.3;cx.beginPath();cx.moveTo(W*.5,fl);cx.lineTo(W*.5,fl-Hh*.12);cx.lineTo(W*.5+Math.cos(-1.2+a)*Hh*.1,fl-Hh*.12+Math.sin(-1.2+a)*Hh*.1);cx.stroke();
+    cx.fillStyle='#0a0e16';cx.fillRect(0,fl,W,Hh);
+  }else if(scene==='rs'){
+    const vx=W/2,vy=Hh*.42;cx.fillStyle='#e4ece8';cx.beginPath();cx.moveTo(W*.3,Hh*.2);cx.lineTo(W*.7,Hh*.2);cx.lineTo(W*.7,Hh*.62);cx.lineTo(W*.3,Hh*.62);cx.fill();
+    cx.strokeStyle='#7a9a90';cx.lineWidth=2;[[0,0],[W,0],[0,Hh],[W,Hh]].forEach(([x,y])=>{cx.beginPath();cx.moveTo(x,y);cx.lineTo(x<vx?W*.3:W*.7,y<vy?Hh*.2:Hh*.62);cx.stroke();});
+    for(let i=0;i<4;i++){const k=1-i*.22;const on=!(i===1&&Math.sin(T*13)>.85);cx.fillStyle=on?'#fffff4':'#9aa';cx.fillRect(vx-W*.12*k,Hh*.2-Hh*.16*k,W*.24*k,6*k);}
+    cx.fillStyle='#5a8a7a';cx.fillRect(W*.12,Hh*.3,W*.1,Hh*.4);cx.fillRect(W*.78,Hh*.3,W*.1,Hh*.4);
+    cx.fillStyle='#4a6a60';cx.fillRect(0,fl+Hh*.04,W,Hh);
+  }else if(scene==='atap'){
+    glow(W*.55,fl-Hh*.05,Hh*.7,'#ffd080',.6);cx.fillStyle='#ffe2a0';cx.beginPath();cx.arc(W*.55,fl-Hh*.04,Hh*.08,0,7);cx.fill();
+    G.bld.forEach(b=>{cx.fillStyle='#2a1428';cx.fillRect(b.x*W,fl-b.h*Hh*.45,b.w*W,b.h*Hh*.45+5);});
+    cx.fillStyle='#1a0c16';cx.fillRect(0,fl,W,Hh);
+    cx.strokeStyle='#120810';cx.lineWidth=3;for(let x=0;x<W;x+=22){cx.beginPath();cx.moveTo(x,fl-Hh*.14);cx.lineTo(x,fl+4);cx.stroke();}
+    cx.fillRect(0,fl-Hh*.14,W,4);cx.lineWidth=4;cx.beginPath();cx.moveTo(0,fl-Hh*.14);cx.lineTo(W,fl-Hh*.14);cx.stroke();
+  }else if(scene==='tokyo'){
+    G.bld.forEach(b=>{cx.fillStyle='#0c0e1c';cx.fillRect(b.x*W,Hh*.75-b.h*Hh*.7,b.w*W,b.h*Hh*.7);});
+    G.neon.forEach((n,i)=>{const fl2=.6+.4*Math.sin(T*3+i*1.7);glow(n.x*W,n.y*Hh+n.h/2,n.h,n.c,.35*fl2);cx.globalAlpha=.8*fl2;cx.fillStyle=n.c;cx.fillRect(n.x*W,n.y*Hh,n.w*.3,n.h);cx.globalAlpha=1;});
+    cx.fillStyle='#1a1418';cx.fillRect(W*.62,Hh*.22,W*.2,fl-Hh*.22);cx.fillStyle='#3a2a22';cx.fillRect(W*.65,Hh*.28,W*.14,fl-Hh*.28);
+    glow(W*.72,Hh*.24,Hh*.3,'#ffd090',.5);cx.fillStyle='#ffe8b0';cx.fillRect(W*.705,Hh*.235,W*.03,6);
+    cx.fillStyle='#0a0a12';cx.fillRect(0,fl,W,Hh);
+    G.neon.forEach((n,i)=>{cx.globalAlpha=.12;cx.fillStyle=n.c;cx.fillRect(n.x*W,fl+(fl-n.y*Hh)*.15,n.w*.3,n.h*.6);});cx.globalAlpha=1;
+  }
+  parts.forEach((p,i)=>{
+    if(p.t==='rain'){p.y+=p.v;p.x-=p.v*.18;cx.strokeStyle=scene==='tokyo'?'#9ab8ff55':'#c8d8ff44';cx.lineWidth=1;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+p.l*.18,p.y-p.l);cx.stroke();
+      if(p.y>Hh)parts[i]=np('rain',false);}
+    else{p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=p.a;cx.fillStyle=document.body.classList.contains('yan')?'#ff7a98':'#f0e0c8';cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();cx.globalAlpha=1;
+      if(p.y<-5)parts[i]=np(p.t,false);}
+  });
+  requestAnimationFrame(draw);
+}
+
+/* ============ AUDIO ============ */
+const A={ctx:null,on:true};
+const SCALE=[220,261.6,293.7,329.6,392,440,523.3,587.3];
+function audioInit(){
+  if(A.ctx){try{A.ctx.resume();}catch(e){}return;}
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;A.ctx=new C();const c=A.ctx;
+    A.m=c.createGain();A.m.gain.value=A.on?.6:0;A.m.connect(c.destination);
+    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700;f.connect(A.m);
+    A.pad=c.createGain();A.pad.gain.value=.05;A.pad.connect(f);
+    [110,164.8,220.5].forEach(fr=>{const o=c.createOscillator();o.type='sine';o.frequency.value=fr;o.connect(A.pad);o.start();});
+    const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const ns=c.createBufferSource();ns.buffer=buf;ns.loop=true;const hp=c.createBiquadFilter();hp.type='bandpass';hp.frequency.value=2500;hp.Q.value=.4;
+    A.rain=c.createGain();A.rain.gain.value=0;ns.connect(hp);hp.connect(A.rain);A.rain.connect(A.m);ns.start();
+    setInterval(()=>{if(Math.random()<.6){let fr=SCALE[Math.floor(Math.random()*SCALE.length)];if(S.ob>70)fr*=.97+Math.random()*.06;note1(fr,.045,3);}},2100);
+    setInterval(()=>{if(document.body.classList.contains('yan'))thump();},950);
+    audioScene();
+  }catch(e){}
+}
+function audioScene(){if(!A.ctx)return;A.rain.gain.setTargetAtTime(SC[scene]&&SC[scene].p==='rain'?.07:0,A.ctx.currentTime,.6);}
+function note1(f,v,dur=2.5){if(!A.ctx||!A.on)return;const c=A.ctx,t=c.currentTime;[[1,'triangle',1],[2,'sine',.3]].forEach(([m,ty,k])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+dur+.1);});}
+function tick(){if(!A.ctx||!A.on)return;const c=A.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.value=1200;g.gain.setValueAtTime(.008,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+.04);}
+function typeClick(){if(!A.ctx||!A.on)return;const c=A.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=180+Math.random()*60;g.gain.setValueAtTime(.015,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+.04);}
+function pageTurn(){if(!A.ctx||!A.on)return;const c=A.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(80,t+.12);g.gain.setValueAtTime(.012,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+.15);}
+function thump(){if(!A.ctx||!A.on)return;const c=A.ctx,t=c.currentTime;[0,.17].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(65,t+d);o.frequency.exponentialRampToValueAtTime(35,t+d+.15);g.gain.setValueAtTime(.35,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.18);o.connect(g);g.connect(A.m);o.start(t+d);o.stop(t+d+.2);});}
+$('snd').onclick=e=>{e.stopPropagation();A.on=!A.on;if(A.m)A.m.gain.value=A.on?.6:0;$('snd').textContent=A.on?'🔊':'🔇';};
+
+/* ============ FULLSCREEN ============ */
+async function goFull(){try{const el=document.documentElement;
+  if(!document.fullscreenElement){if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();try{await screen.orientation.lock('landscape');}catch(e){}}
+  else if(document.exitFullscreen)await document.exitFullscreen();}catch(e){}}
+$('fs').onclick=e=>{e.stopPropagation();goFull();};$('fs2').onclick=goFull;
+
+/* ============ START ============ */
+function showTitle(){$('title').classList.add('on');$('cont').style.display=load(SAVE)?'inline-block':'none';}
+$('start').onclick=()=>{audioInit();note1(440,.08);newGame();};
+$('cont').onclick=()=>{const sv=load(SAVE);if(!sv)return;audioInit();S=sv.S;setBg(sv.bg||'hujan');setChars(sv.show||null);updateHUD();
+  $('title').classList.remove('on');$('hud').classList.add('on');idx=sv.idx;run();};
+resize();updateHUD();showTitle();draw();
+</script>
+</body>
+</html>
