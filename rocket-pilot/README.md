@@ -1,6 +1,6 @@
 # Rocket Pilot
 
-**Versi 1.0** (rilis final) · © 2026 Fairuz Enterprise
+**Versi 1.1** · © 2026 Fairuz Enterprise
 
 Game pertarungan pesawat luar angkasa 3D low-poly (militer-futuristik) di orbit Bumi, dibangun dari *Rocket Pilot Master GDD*.
 Build ini berupa web game (Three.js) yang jalan di Chrome Android dan desktop, ditambah server LAN kecil tanpa dependensi untuk multiplayer lewat Wi‑Fi.
@@ -60,7 +60,7 @@ Saat pertama kali terbang di HP, muncul **panduan kontrol bernomor**: setiap kon
 | **ROCKET / MISSILE** | arahkan target ke depan sampai `LOCKED`, lalu tap untuk meluncurkan |
 | **SWITCH** | ganti rocket ↔ missile (label menunjukkan senjata berikutnya) |
 | **TARGET** | pilih musuh berikutnya (label menunjukkan target sekarang) |
-| **BOOST** | tahan untuk dorongan ekstra |
+| **BOOST** | tahan untuk dorongan ekstra, tanpa batas (tidak memakai fuel/energy) |
 | Bar atas | MENU · CAMERA (3RD/1ST) · ASSIST (FULL/PART/OFF) · SCORE · GYRO (ON/OFF) · GYRO CENTER |
 
 Di **Settings → Controls → Touch controls** bisa diatur:
@@ -117,6 +117,7 @@ Credit tampil di dalam game pada tiga tempat: intro "FAIRUZ ENTERPRISE mempersem
 
 ## Riwayat versi
 
+- **1.1** (Desember 2026): boost tanpa batas. Boost tidak lagi memakai fuel atau energy dan tetap bisa dipakai walaupun keduanya habis; selama boost ditahan, mesin utama juga tidak memakai fuel. Atur di `src/config.js` (`boostUnlimited`).
 - **1.0** (Desember 2026): rilis final. Semua fitur dari GDD di atas, kontrol sentuh penuh dengan panduan di layar, multiplayer LAN, dan kredit Fairuz Enterprise. Tersedia juga sebagai APK Android dengan ikon baru.
 
 ## Batasan yang perlu diketahui

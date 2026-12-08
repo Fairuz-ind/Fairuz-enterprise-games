@@ -14,7 +14,7 @@ Setiap game berupa satu file HTML mandiri dan bisa langsung dimainkan di browser
 | **100 Days at the Farm** | Horor pixel top-down di peternakan, bertahan 100 hari | [`100-days-at-the-farm/`](100-days-at-the-farm/) |
 | **Echoes of the Veil** | Adventure RPG pixel turn-based, misteri fragmen ingatan | [`echoes-of-the-veil/`](echoes-of-the-veil/) |
 | **Hanya Kamu** | Game cerita romansa-obsesi | [`hanya-kamu/`](hanya-kamu/) |
-| **Rocket Pilot** | Pertarungan pesawat luar angkasa 3D di orbit Bumi, multiplayer LAN Wi‑Fi. Versi 1.0 (main: [`rocket-pilot/dist/`](rocket-pilot/dist/), APK: [`apk/rocket-pilot.apk`](apk/rocket-pilot.apk)) | [`rocket-pilot/`](rocket-pilot/) |
+| **Rocket Pilot** | Pertarungan pesawat luar angkasa 3D di orbit Bumi, multiplayer LAN Wi‑Fi. Versi 1.1 (main: [`rocket-pilot/dist/`](rocket-pilot/dist/), APK: [`apk/rocket-pilot.apk`](apk/rocket-pilot.apk)) | [`rocket-pilot/`](rocket-pilot/) |
 
 ## Tool
 

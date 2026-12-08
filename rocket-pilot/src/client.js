@@ -885,7 +885,7 @@ export class GameClient {
       sec: this.sec, ammo: this.sec ? this.ammo[this.sec] : 0,
       otherSec: ['rocket', 'missile'].find(w => w !== this.sec && this.ammo[w] > 0) || null,
       lockState: this.lockState, lockProg: this.sec ? this.lockT / CFG.weapons[this.sec].lockTime : 0,
-      target: target ? target.name : null, boostOk: st.fuel > 0 && st.energy > 2,
+      target: target ? target.name : null, boostOk: CFG.ship.boostUnlimited || (st.fuel > 0 && st.energy > 2),
     });
     hud.update({
       camMode: this.camMode, combat, speed: sp, accelG: st.gForce, alt: st.alt, heading, throttle: inp.throttle, assist: am, zone: W.zoneAt(st.p),

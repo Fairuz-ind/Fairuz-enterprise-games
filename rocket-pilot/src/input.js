@@ -247,7 +247,7 @@ export class Input {
       [['#tThr'], 'THROTTLE', 'Up = faster · REV = backwards'],
       [['#tStop'], 'STOP', 'Engine power to 0%'],
       [['#tRollL', '#tRollR'], rollStick ? 'YAW' : 'ROLL', rollStick ? 'Turn nose left / right' : 'Spin left / right'],
-      [['#tBoost'], 'BOOST', 'Hold: extra thrust'],
+      [['#tBoost'], 'BOOST', 'Hold: extra thrust, unlimited'],
       combat && [['#tFire'], 'GUN', 'Hold to fire · bar = heat'],
       combat && [['#tFire2'], 'ROCKET / MISSILE', 'Target ahead = lock, tap = launch'],
       combat && [['#tWpn'], 'SWITCH', 'Rocket ↔ missile'],
