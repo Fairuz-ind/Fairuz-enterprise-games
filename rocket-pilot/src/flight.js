@@ -58,7 +58,8 @@ export function stepFlight(s, inp, dt, world, axes) {
   const mainMax = (s.fuel > 0 ? C.mainAccel * engF : 0) / mf;
   const retroMax = (hasEnergy ? C.reverseAccel * rcsF : 0) / mf;
   const rcsMax = (hasEnergy ? C.rcsAccel * rcsF : 0) / mf;
-  const canBoost = inp.boost && s.fuel > 0 && s.energy > 2;
+  const canBoost = inp.boost && (C.boostUnlimited || (s.fuel > 0 && s.energy > 2));
+  const boostCost = canBoost && !C.boostUnlimited;
   const boostA = canBoost ? C.boostAccel * engF / mf : 0;
   s.boosting = canBoost;
 
@@ -82,8 +83,10 @@ export function stepFlight(s, inp, dt, world, axes) {
   s.thrustOut = clamp(mainUse + (canBoost ? 1 : 0), 0, 2);
 
   // fuel / energy budgets — heavier loadouts burn more (GDD §13.3)
-  s.fuel = Math.max(0, s.fuel - (C.fuelBurn * mainUse + (canBoost ? C.boostFuel : 0)) * mf * dt);
-  const eUse = C.rcsEnergy * Math.min(rcsUse, 2) + (canBoost ? C.boostEnergy : 0);
+  // unlimited boost: holding boost costs no fuel at all (main engine included)
+  const freeBoost = canBoost && C.boostUnlimited;
+  if (!freeBoost) s.fuel = Math.max(0, s.fuel - (C.fuelBurn * mainUse + (boostCost ? C.boostFuel : 0)) * mf * dt);
+  const eUse = C.rcsEnergy * Math.min(rcsUse, 2) + (boostCost ? C.boostEnergy : 0);
   if (eUse > 0.05) { s.energy = Math.max(0, s.energy - eUse * dt); s.energyCd = C.energyRegenDelay; }
   else if ((s.energyCd -= dt) <= 0) s.energy = Math.min(C.energyMax, s.energy + C.energyRegen * dt);
 

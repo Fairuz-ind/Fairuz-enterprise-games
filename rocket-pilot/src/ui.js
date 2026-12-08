@@ -693,12 +693,12 @@ const CONTROLS_HELP = `
 <li>Left thumb, AIM area: stick = pitch + yaw (or roll, see settings)</li>
 <li>Right thumb, RCS area: stick = strafe left/right/up/down, at the same time as aiming</li>
 <li>ROLL buttons spin the ship (they become YAW when the stick rolls) · THROTTLE slider: up = faster, REV = backwards · STOP = engine 0%</li>
-<li>GUN = hold to fire · ROCKET/MISSILE = keep the target ahead to lock, tap to launch · BOOST = hold · SWITCH = rocket ↔ missile · TARGET = next enemy</li>
+<li>GUN = hold to fire · ROCKET/MISSILE = keep the target ahead to lock, tap to launch · BOOST = hold (unlimited) · SWITCH = rocket ↔ missile · TARGET = next enemy</li>
 <li>Top bar: MENU · CAMERA · ASSIST · SCORE · GYRO on/off · GYRO CENTER</li>
 <li>Menu → Touch controls guide shows a numbered map of every control</li></ul></div>
 <div><h4>Keyboard + mouse</h4><ul>
 <li>Mouse (click to capture) or arrows = pitch/yaw · A/D = roll</li>
-<li>W/S = throttle · X = zero throttle · Shift = boost</li>
+<li>W/S = throttle · X = zero throttle · Shift = boost (unlimited)</li>
 <li>Q/E = RCS left/right · R/F = RCS up/down</li>
 <li>LMB / Space = gun · RMB / V = rocket/missile · Z = switch · T = target</li>
 <li>C = camera · G = flight assist · Tab = scoreboard · Esc = menu · Y = recentre gyro</li></ul></div>

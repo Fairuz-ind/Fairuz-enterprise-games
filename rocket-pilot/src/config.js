@@ -47,7 +47,8 @@ export const CFG = {
     softMaxSpeed: 420,         // TBD gameplay speed cap (drag above it). Rotation is never capped.
     fuelMax: 100, energyMax: 100,
     fuelBurn: 0.32,            // per second at full main thrust
-    boostFuel: 0.9, boostEnergy: 16,
+    boostUnlimited: true,      // boost tanpa batas: tidak memakai fuel/energy dan selalu bisa dipakai
+    boostFuel: 0.9, boostEnergy: 16, // dipakai hanya kalau boostUnlimited = false
     rcsEnergy: 2.2,            // per second at full RCS
     energyRegen: 7, energyRegenDelay: 1.0,
     loadoutWeightToMass: 1.0,  // weight 100 => mass 200 (heavier = slower)
