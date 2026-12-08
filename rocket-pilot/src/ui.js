@@ -419,6 +419,7 @@ export class UI {
       let body = '';
       if (tab === 'controls') body = `
         <div class="form-grid">
+          <h4 class="fg-h">Gyroscope</h4>
           <label>Gyroscope<button id="sGyro" class="btn ${C.gyro ? 'on' : ''}">${C.gyro ? 'ON' : 'OFF'}</button></label>
           <label>Centre<button id="sCal" class="btn">Calibrate now</button></label>
           <label>Gyro sensitivity <output>${C.gyroSens.toFixed(2)}</output><input id="sGSens" type="range" min="0.4" max="2.5" step="0.05" value="${C.gyroSens}"></label>
@@ -427,8 +428,17 @@ export class UI {
           <label>Tilt left/right controls<select id="sGSteer">${sel([['roll', 'Roll'], ['yaw', 'Yaw']], C.gyroSteer)}</select></label>
           <label class="chk"><input id="sInvP" type="checkbox" ${C.invertPitch ? 'checked' : ''}> Invert gyro pitch</label>
           <label class="chk"><input id="sInvS" type="checkbox" ${C.invertSteer ? 'checked' : ''}> Invert gyro steering</label>
-          <label>Touch controls<select id="sTouch">${sel([['auto', 'Auto'], ['on', 'Always'], ['off', 'Off']], C.touch)}</select></label>
-          <label>Stick sensitivity <output>${C.stickSens.toFixed(2)}</output><input id="sStick" type="range" min="0.4" max="2" step="0.05" value="${C.stickSens}"></label>
+          <h4 class="fg-h">Touch controls</h4>
+          <label>On-screen controls<select id="sTouch">${sel([['auto', 'Auto'], ['on', 'Always'], ['off', 'Off']], C.touch)}</select></label>
+          <label>Aim stick left/right<select id="sStickX">${sel([['yaw', 'Yaw (buttons roll)'], ['roll', 'Roll (buttons yaw)']], C.stickX)}</select></label>
+          <label>Aim stick sensitivity <output>${C.stickSens.toFixed(2)}</output><input id="sStick" type="range" min="0.4" max="2" step="0.05" value="${C.stickSens}"></label>
+          <label>Aim response curve <output>${C.stickExpo.toFixed(2)}</output><input id="sExpo" type="range" min="1" max="2.5" step="0.05" value="${C.stickExpo}"></label>
+          <label class="chk"><input id="sInvSt" type="checkbox" ${C.invertStick ? 'checked' : ''}> Invert aim stick up/down</label>
+          <label class="chk"><input id="sRcsOn" type="checkbox" ${C.touchRcs ? 'checked' : ''}> RCS strafe stick (right thumb)</label>
+          <label>RCS stick strength <output>${C.rcsSens.toFixed(2)}</output><input id="sRcs" type="range" min="0.3" max="1" step="0.05" value="${C.rcsSens}"></label>
+          <label>Button size <output>${C.touchSize.toFixed(2)}</output><input id="sTSize" type="range" min="0.75" max="1.4" step="0.05" value="${C.touchSize}"></label>
+          <label class="chk"><input id="sHap" type="checkbox" ${C.touchHaptics ? 'checked' : ''}> Vibrate on button press</label>
+          <h4 class="fg-h">Mouse</h4>
           <label>Mouse sensitivity <output>${C.mouseSens.toFixed(2)}</output><input id="sMouse" type="range" min="0.3" max="3" step="0.05" value="${C.mouseSens}"></label>
           <label class="chk"><input id="sInvM" type="checkbox" ${C.invertMouseY ? 'checked' : ''}> Invert mouse Y</label>
         </div>
@@ -472,16 +482,22 @@ export class UI {
         q('#sGyro').onclick = async () => {
           if (!C.gyro) { const r = await this.app.input.enableGyro(true); if (r !== 'ok') { this.toast(r === 'unsupported' ? 'Gyroscope not available here' : 'Permission denied'); return; } C.gyro = true; }
           else { C.gyro = false; this.app.input.disableGyro(); }
-          saveSettings(); render(host);
+          saveSettings(); this.app.syncTouchTop?.(); render(host);
         };
         q('#sCal').onclick = () => this.toast(this.app.input.calibrate() ? 'Centre calibrated' : 'No gyroscope data yet');
         range('#sGSens', v => C.gyroSens = v); range('#sGDz', v => C.gyroDeadzone = v); range('#sGMax', v => C.gyroMaxAngle = v);
         range('#sStick', v => C.stickSens = v); range('#sMouse', v => C.mouseSens = v);
+        range('#sExpo', v => C.stickExpo = v); range('#sRcs', v => C.rcsSens = v);
+        range('#sTSize', v => { C.touchSize = v; this.app.input.applyTouchPrefs(); });
+        q('#sStickX').onchange = e => { C.stickX = e.target.value; saveSettings(); this.app.input.applyTouchPrefs(); };
+        q('#sInvSt').onchange = e => { C.invertStick = e.target.checked; saveSettings(); };
+        q('#sRcsOn').onchange = e => { C.touchRcs = e.target.checked; saveSettings(); this.app.input.applyTouchPrefs(); };
+        q('#sHap').onchange = e => { C.touchHaptics = e.target.checked; saveSettings(); };
         q('#sGSteer').onchange = e => { C.gyroSteer = e.target.value; saveSettings(); };
         q('#sInvP').onchange = e => { C.invertPitch = e.target.checked; saveSettings(); };
         q('#sInvS').onchange = e => { C.invertSteer = e.target.checked; saveSettings(); };
         q('#sInvM').onchange = e => { C.invertMouseY = e.target.checked; saveSettings(); };
-        q('#sTouch').onchange = e => { C.touch = e.target.value; saveSettings(); };
+        q('#sTouch').onchange = e => { C.touch = e.target.value; saveSettings(); this.app.input.setEnabled(this.app.input.enabled); };
         clearInterval(this.gyroLive);
         this.gyroLive = setInterval(() => {
           const g = this.app.input.gyro, el = q('#sGyroLive'); if (!el) return clearInterval(this.gyroLive);
@@ -640,9 +656,11 @@ const CONTROLS_HELP = `
 <div class="help-grid">
 <div><h4>Touch (Android)</h4><ul>
 <li>Gyroscope: tilt forward/back = pitch, turn like a wheel = roll (or yaw)</li>
-<li>Left thumb: virtual stick = pitch/yaw · RCS button switches it to strafe</li>
-<li>⟲ ⟳ = roll · right edge slider = throttle (bottom = reverse)</li>
-<li>FIRE = gun · MSL = rocket/missile · BOOST · WPN = switch · TGT = next target</li></ul></div>
+<li>Left thumb, AIM area: stick = pitch + yaw (or roll, see settings)</li>
+<li>Right thumb, RCS area: stick = strafe left/right/up/down, at the same time as aiming</li>
+<li>⟲ ⟳ = roll (◀ ▶ = yaw when the stick rolls) · left slider = throttle, bottom = reverse · STOP = zero throttle</li>
+<li>FIRE = gun · MSL = rocket/missile (hold to lock) · BOOST · WPN = switch · TGT = next target</li>
+<li>Top bar: II menu · CAM camera · FA flight assist · SCORE · GYRO on/off · CTR recentre gyro</li></ul></div>
 <div><h4>Keyboard + mouse</h4><ul>
 <li>Mouse (click to capture) or arrows = pitch/yaw · A/D = roll</li>
 <li>W/S = throttle · X = zero throttle · Shift = boost</li>

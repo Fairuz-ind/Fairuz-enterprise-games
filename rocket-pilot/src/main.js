@@ -85,6 +85,25 @@ class App {
     $('hbCam').onclick = () => c()?.toggleCamera();
     $('hbFA').onclick = () => this.cycleAssist();
     $('hbScore').onclick = () => { const cl = c(); if (!cl) return; if (this.ui.isOpen('score')) this.ui.hidePanel('score'); else this.ui.scoreboard(cl); };
+    $('hbGyro').onclick = async () => {
+      if (S.controls.gyro) { S.controls.gyro = false; I.disableGyro(); this.ui.toast('Gyroscope OFF'); }
+      else {
+        const r = await I.enableGyro(true);
+        if (r !== 'ok') { this.ui.toast(r === 'unsupported' ? 'Gyroscope not available here' : 'Gyroscope permission denied'); return; }
+        S.controls.gyro = true; S.controls.calib = null; // recentre on the current hold
+        this.ui.toast(location.protocol === 'https:' || location.hostname === 'localhost' ? 'Gyroscope ON · centred' : 'Gyroscope ON · Android needs the https:// address');
+      }
+      saveSettings(); this.syncTouchTop();
+    };
+    $('hbCal').onclick = () => this.ui.toast(I.calibrate() ? 'Gyro centre calibrated' : 'No gyroscope data');
+    this.syncTouchTop();
+  }
+  syncTouchTop() {
+    const g = document.getElementById('hbGyro'), cal = document.getElementById('hbCal');
+    if (!g) return;
+    g.classList.toggle('on', !!S.controls.gyro);
+    g.textContent = S.controls.gyro ? 'GYRO ✓' : 'GYRO';
+    cal.classList.toggle('hide', !S.controls.gyro);
   }
   cycleAssist() {
     const order = ['full', 'partial', 'manual'];

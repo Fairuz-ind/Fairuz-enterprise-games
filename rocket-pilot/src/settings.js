@@ -64,6 +64,13 @@ export const DEFAULTS = {
     gyroSteer: 'roll', invertPitch: false, invertSteer: false,
     stickSens: 1.0, mouseSens: 1.0, invertMouseY: false,
     touch: 'auto', // auto | on | off
+    stickX: 'yaw',       // aim stick left/right: 'yaw' (buttons roll) | 'roll' (buttons yaw)
+    invertStick: false,  // aim stick up/down
+    stickExpo: 1.0,      // response curve: 1 = linear, higher = finer near centre
+    rcsSens: 1.0,        // RCS strafe stick strength
+    touchRcs: true,      // show the RCS strafe stick
+    touchSize: 1.0,      // on-screen button scale
+    touchHaptics: true,  // short vibration on button press (Android)
     calib: null,   // calibrated neutral quaternion [x,y,z,w]
   },
   assist: { mode: 'full', rotPitch: true, rotYaw: true, rotRoll: true, trans: true },

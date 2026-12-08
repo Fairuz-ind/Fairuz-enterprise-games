@@ -24,7 +24,7 @@ Buka alamat yang dicetak server di HP/PC yang terhubung ke Wi‑Fi yang sama.
 | Fitur | Status |
 |---|---|
 | Penerbangan Newtonian 6DOF: momentum, inersia, Flight Assist Full/Partial/Manual/Custom, tanpa batas rotasi, tanpa tombol auto-manuver | ✔ |
-| Kontrol: gyroscope (sensitivitas, kalibrasi, invert, deadzone, on/off) + stick, throttle, tombol layar; keyboard/mouse di PC | ✔ |
+| Kontrol: gyroscope (sensitivitas, kalibrasi, invert, deadzone, on/off) + kontrol sentuh penuh (dua stick, throttle, semua tombol); keyboard/mouse di PC | ✔ |
 | Kamera first person (kokpit) dan third person, bisa ganti kapan saja | ✔ |
 | HUD lengkap: kecepatan, akselerasi, ketinggian, heading, fuel, energy, hull, shield, radar, target + jarak, status senjata, penanda kawan/lawan/station. Bisa diatur posisi/ukuran/opacity/sembunyi, preset, layout FP dan TP terpisah | ✔ |
 | Penanda musuh tidak tembus rintangan dan jaraknya terbatas | ✔ |
@@ -39,6 +39,23 @@ Buka alamat yang dicetak server di HP/PC yang terhubung ke Wi‑Fi yang sama.
 | Main menu dengan pertempuran di latar, Hangar, galeri Spacecraft, Settings | ✔ |
 | Audio prosedural (mesin, senjata, peringatan, ledakan, musik) + pengaturan volume | ✔ |
 | Grafik Low/Medium/High | ✔ |
+
+## Kontrol sentuh (HP)
+
+Semua aksi bisa dilakukan tanpa keyboard. Dua stick bisa dipakai bersamaan dengan tombol lain (multi-touch).
+
+| Kontrol | Fungsi |
+|---|---|
+| Area **AIM** (jempol kiri) | stick mengambang: pitch + yaw (atau pitch + roll, lihat Settings) |
+| Area **RCS** (jempol kanan) | stick mengambang: strafe kiri/kanan, naik/turun |
+| Slider kiri | throttle; bagian bawah (oranye) = mundur/retro |
+| STOP | throttle nol |
+| ⟲ ⟳ | roll (berubah jadi ◀ ▶ = yaw kalau stick diset ke roll) |
+| FIRE / MSL | gun / rocket-misil (tahan untuk lock) |
+| BOOST, WPN, TGT | boost, ganti senjata, ganti target |
+| Bar atas | II menu · CAM kamera · FA flight assist · SCORE · GYRO on/off · CTR kalibrasi tengah gyro |
+
+Di **Settings → Controls → Touch controls** bisa diatur: sumbu horizontal stick (yaw/roll), sensitivitas dan kurva respons stick, invert, stick RCS on/off dan kekuatannya, ukuran tombol, dan getar saat tombol ditekan.
 
 ## Kontrol PC
 

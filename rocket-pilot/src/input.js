@@ -17,7 +17,8 @@ export class Input {
     this.locked = false;
     this.out = { pitch: 0, yaw: 0, roll: 0, throttle: 0.0, sx: 0, sy: 0, boost: false, fire: false, fire2: false };
     this.throttle = 0;
-    this.touch = { stick: null, stickX: 0, stickY: 0, rcsMode: false, fire: false, fire2: false, boost: false, rollL: false, rollR: false, thrPtr: null };
+    this.touch = { fire: false, fire2: false, boost: false, rollL: false, rollR: false, thrPtr: null };
+    this.sticks = {}; // aim (pitch + yaw/roll) and rcs (strafe), each a floating thumb stick
     this.gyro = { active: false, q: new THREE.Quaternion(), has: false, pitch: 0, steer: 0, raw: [0, 0] };
     this.handlers = {};
     this.enabled = false;
@@ -33,13 +34,17 @@ export class Input {
   touchVisible() { const m = S.controls.touch; return m === 'on' || (m === 'auto' && this.isTouch); }
   setEnabled(v) {
     this.enabled = v;
-    this.touchRoot.style.display = v && this.touchVisible() ? 'block' : 'none';
+    const show = v && this.touchVisible();
+    this.touchRoot.style.display = show ? 'block' : 'none';
+    document.body.classList.toggle('touchui', show);
+    if (show) this.applyTouchPrefs();
     if (!v) { this.releaseAll(); if (document.pointerLockElement) document.exitPointerLock?.(); }
   }
   releaseAll() {
-    const t = this.touch; t.stick = null; t.stickX = t.stickY = 0; t.fire = t.fire2 = t.boost = t.rollL = t.rollR = false;
+    const t = this.touch; t.fire = t.fire2 = t.boost = t.rollL = t.rollR = false; t.thrPtr = null;
+    for (const st of Object.values(this.sticks)) st.reset();
+    for (const b of this.touchRoot?.querySelectorAll('.t-btn.on:not(#tGyro)') || []) b.classList.remove('on');
     this.mouse.l = this.mouse.r = false; this.keys.clear();
-    this.stickKnob && (this.stickBase.style.display = 'none');
   }
 
   // ---------------- keyboard ----------------
@@ -83,16 +88,21 @@ export class Input {
   }
 
   // ---------------- touch layout ----------------
+  // Full manual control without a keyboard (GDD §9): two thumb sticks (aim + RCS strafe), throttle
+  // with reverse and stop, roll (or yaw) buttons, boost, gun, secondary with hold-to-lock, weapon
+  // and target cycling; camera, flight assist, gyro on/off and recentre sit in the top bar.
   buildTouch() {
     const root = document.createElement('div');
     root.id = 'touch';
     root.innerHTML = `
-      <div class="t-zone" id="tStickZone"></div>
-      <div class="t-stick" id="tStickBase"><div class="t-knob" id="tKnob"></div></div>
+      <div class="t-zone t-zone-aim" id="tAimZone"><div class="t-idle"><span>AIM</span></div></div>
+      <div class="t-zone t-zone-rcs" id="tRcsZone"><div class="t-idle"><span>RCS</span></div></div>
+      <div class="t-stick" id="tAimBase"><div class="t-knob"></div></div>
+      <div class="t-stick rcs" id="tRcsBase"><div class="t-knob"></div></div>
+      <button class="t-btn t-small t-stop" id="tStop" aria-label="Zero throttle">STOP</button>
       <div class="t-throttle" id="tThr"><div class="t-thr-rev"></div><div class="t-thr-fill" id="tThrFill"></div><div class="t-thr-lbl" id="tThrLbl">0%</div></div>
       <button class="t-btn t-roll" id="tRollL" aria-label="Roll left">⟲</button>
       <button class="t-btn t-roll" id="tRollR" aria-label="Roll right">⟳</button>
-      <button class="t-btn t-small" id="tRcs">RCS</button>
       <button class="t-btn t-fire" id="tFire">FIRE</button>
       <button class="t-btn t-fire2" id="tFire2">MSL</button>
       <button class="t-btn t-boost" id="tBoost">BOOST</button>
@@ -103,27 +113,36 @@ export class Input {
     this.touchRoot = root;
     root.style.display = 'none';
     const $ = id => root.querySelector('#' + id);
-    this.stickBase = $('tStickBase'); this.stickKnob = $('tKnob');
-    const zone = $('tStickZone');
     const t = this.touch;
-    zone.addEventListener('pointerdown', e => {
-      if (t.stick !== null) return;
-      t.stick = e.pointerId; t.ox = e.clientX; t.oy = e.clientY;
-      zone.setPointerCapture(e.pointerId);
-      this.stickBase.style.display = 'block';
-      this.stickBase.style.left = e.clientX + 'px'; this.stickBase.style.top = e.clientY + 'px';
-      this.stickKnob.style.transform = 'translate(-50%,-50%)';
-    });
-    zone.addEventListener('pointermove', e => {
-      if (e.pointerId !== t.stick) return;
-      const R = 60;
-      let dx = (e.clientX - t.ox) / R, dy = (e.clientY - t.oy) / R;
-      const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
-      t.stickX = dx; t.stickY = dy;
-      this.stickKnob.style.transform = `translate(calc(-50% + ${dx * R}px), calc(-50% + ${dy * R}px))`;
-    });
-    const endStick = e => { if (e.pointerId !== t.stick) return; t.stick = null; t.stickX = t.stickY = 0; this.stickBase.style.display = 'none'; };
-    zone.addEventListener('pointerup', endStick); zone.addEventListener('pointercancel', endStick);
+
+    // floating thumb stick: appears where the thumb lands, knob travel R px
+    const makeStick = (name, zone, base) => {
+      const knob = base.firstElementChild, R = 60;
+      const st = { ptr: null, x: 0, y: 0, ox: 0, oy: 0 };
+      st.reset = () => { st.ptr = null; st.x = st.y = 0; base.style.display = 'none'; zone.classList.remove('held'); };
+      zone.addEventListener('pointerdown', e => {
+        if (st.ptr !== null) return;
+        e.preventDefault();
+        st.ptr = e.pointerId; st.ox = e.clientX; st.oy = e.clientY;
+        zone.setPointerCapture(e.pointerId);
+        zone.classList.add('held');
+        base.style.display = 'block'; base.style.left = e.clientX + 'px'; base.style.top = e.clientY + 'px';
+        knob.style.transform = 'translate(-50%,-50%)';
+      });
+      zone.addEventListener('pointermove', e => {
+        if (e.pointerId !== st.ptr) return;
+        let dx = (e.clientX - st.ox) / R, dy = (e.clientY - st.oy) / R;
+        const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+        st.x = dx; st.y = dy;
+        knob.style.transform = `translate(calc(-50% + ${dx * R}px), calc(-50% + ${dy * R}px))`;
+      });
+      const end = e => { if (e.pointerId === st.ptr) st.reset(); };
+      zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end); zone.addEventListener('lostpointercapture', end);
+      st.reset();
+      this.sticks[name] = st;
+    };
+    makeStick('aim', $('tAimZone'), $('tAimBase'));
+    makeStick('rcs', $('tRcsZone'), $('tRcsBase'));
 
     const thr = $('tThr'), fill = $('tThrFill'), lbl = $('tThrLbl');
     const setThr = e => {
@@ -133,27 +152,40 @@ export class Input {
       this.throttle = f < 0.18 ? -(0.18 - f) / 0.18 * 0.25 : (f - 0.18) / 0.82;
       if (Math.abs(this.throttle) < 0.02) this.throttle = 0;
     };
-    thr.addEventListener('pointerdown', e => { t.thrPtr = e.pointerId; thr.setPointerCapture(e.pointerId); setThr(e); });
+    thr.addEventListener('pointerdown', e => { e.preventDefault(); t.thrPtr = e.pointerId; thr.setPointerCapture(e.pointerId); setThr(e); });
     thr.addEventListener('pointermove', e => { if (e.pointerId === t.thrPtr) setThr(e); });
-    thr.addEventListener('pointerup', e => { if (e.pointerId === t.thrPtr) t.thrPtr = null; });
+    const thrEnd = e => { if (e.pointerId === t.thrPtr) t.thrPtr = null; };
+    thr.addEventListener('pointerup', thrEnd); thr.addEventListener('pointercancel', thrEnd);
     this.thrUI = (v) => {
       const f = v >= 0 ? 0.18 + v * 0.82 : 0.18 + v / 0.25 * 0.18;
       fill.style.height = (f * 100) + '%';
       fill.classList.toggle('rev', v < 0);
       lbl.textContent = v < 0 ? 'REV' : Math.round(v * 100) + '%';
     };
+    const buzz = () => { if (S.controls.touchHaptics) navigator.vibrate?.(8); };
     const hold = (id, key) => {
       const b = $(id);
-      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); t[key] = true; b.classList.add('on'); });
+      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); t[key] = true; b.classList.add('on'); buzz(); });
       const up = () => { t[key] = false; b.classList.remove('on'); };
       b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
     };
     hold('tFire', 'fire'); hold('tFire2', 'fire2'); hold('tBoost', 'boost'); hold('tRollL', 'rollL'); hold('tRollR', 'rollR');
-    const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); fn(); });
+    const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); buzz(); fn(); });
     tap('tWpn', () => this.emit('cycleWeapon'));
     tap('tTgt', () => this.emit('cycleTarget'));
-    tap('tRcs', () => { t.rcsMode = !t.rcsMode; $('tRcs').classList.toggle('on', t.rcsMode); });
+    tap('tStop', () => { this.throttle = 0; });
     this.setFire2Label = (s) => { $('tFire2').textContent = s; };
+    this.applyTouchPrefs();
+  }
+  // labels and sizes that follow the Controls settings
+  applyTouchPrefs() {
+    const r = this.touchRoot; if (!r) return;
+    const C = S.controls, yawBtns = C.stickX === 'roll';
+    const L = r.querySelector('#tRollL'), Rb = r.querySelector('#tRollR');
+    L.textContent = yawBtns ? '◀' : '⟲'; Rb.textContent = yawBtns ? '▶' : '⟳';
+    L.setAttribute('aria-label', yawBtns ? 'Yaw left' : 'Roll left'); Rb.setAttribute('aria-label', yawBtns ? 'Yaw right' : 'Roll right');
+    r.style.setProperty('--tbs', String(C.touchSize || 1));
+    r.classList.toggle('no-rcs', !C.touchRcs);
   }
 
   // ---------------- gyroscope ----------------
@@ -213,11 +245,14 @@ export class Input {
     if (k.has('KeyS')) this.throttle = Math.max(-0.25, this.throttle - dt * 0.7);
     // mouse stick
     if (this.locked) { yaw += this.mouse.x; pitch += -this.mouse.y; }
-    // touch stick
-    const ss = S.controls.stickSens;
-    if (t.rcsMode) { sx += t.stickX; sy += -t.stickY; }
-    else { yaw += t.stickX * ss; pitch += -t.stickY * ss; }
-    roll += (t.rollR ? 1 : 0) - (t.rollL ? 1 : 0);
+    // touch: aim stick (pitch + yaw or roll), RCS stick (strafe), buttons for the remaining rotation axis
+    const C = S.controls, aim = this.sticks.aim, rcs = this.sticks.rcs;
+    const ss = C.stickSens, curve = v => Math.sign(v) * Math.pow(Math.abs(v), C.stickExpo || 1);
+    const ax = curve(aim.x) * ss, ay = curve(aim.y) * ss * (C.invertStick ? -1 : 1);
+    pitch += -ay;
+    const btn = (t.rollR ? 1 : 0) - (t.rollL ? 1 : 0);
+    if (C.stickX === 'roll') { roll += ax; yaw += btn; } else { yaw += ax; roll += btn; }
+    sx += rcs.x * (C.rcsSens || 1); sy += -rcs.y * (C.rcsSens || 1);
     // gyro: pitch + steering (roll or yaw)
     pitch += this.gyro.pitch;
     if (S.controls.gyroSteer === 'yaw') yaw += this.gyro.steer; else roll += this.gyro.steer;

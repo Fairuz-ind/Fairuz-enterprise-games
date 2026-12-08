@@ -54,6 +54,8 @@ export class HUD {
         <button id="hbCam">CAM</button>
         <button id="hbFA">FA</button>
         <button id="hbScore">SCORE</button>
+        <button id="hbGyro" class="touch-only" aria-label="Gyroscope on or off">GYRO</button>
+        <button id="hbCal" class="touch-only" aria-label="Recentre gyroscope">CTR</button>
         <button id="hbDock" class="hide">DOCK</button>
       </div>`;
     layer.appendChild(el);

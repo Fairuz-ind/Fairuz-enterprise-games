@@ -68,6 +68,7 @@ code{background:#0d1824;padding:1px 6px;border-radius:4px;color:var(--am);overfl
 .form-grid label{display:flex;flex-direction:column;gap:4px;color:var(--mut);font-size:13px}
 .form-grid label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
 .form-grid output{color:var(--ink);float:right}.form-grid.dim{opacity:.45}
+.form-grid .fg-h{grid-column:1/-1;margin:8px 0 -2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cy)}.form-grid .fg-h:first-child{margin-top:0}
 label.row{display:flex;flex-direction:row;align-items:center;gap:10px}
 details.adv,details.help{margin-top:8px;border-top:1px solid var(--ln);padding-top:8px}summary{cursor:pointer;color:var(--cy);min-height:32px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
@@ -207,20 +208,31 @@ table.score tr.me td{background:rgba(79,195,255,.12)}
 @keyframes blink{from{opacity:1}to{opacity:.35}}
 #hTopBtns{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;gap:6px}
 #hTopBtns button{background:rgba(8,18,30,.6);border:1px solid rgba(120,190,255,.3);border-radius:6px;min-width:44px;min-height:38px;padding:4px 8px;font-size:12px;color:#bfe6ff}
+#hTopBtns button.on{border-color:var(--cy);background:rgba(79,195,255,.25);color:#fff}
+#hTopBtns .touch-only{display:none}body.touchui #hTopBtns .touch-only:not(.hide){display:block}
 #hTopBtns .hide{display:none}
+@media (max-width:820px){#hTopBtns{gap:4px}#hTopBtns button{min-width:38px;padding:4px 6px;font-size:11px}}
 #hudEditBar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--pn2);border:1px solid var(--cy);border-radius:10px;padding:10px 14px;width:min(560px,92%);display:flex;flex-direction:column;gap:6px;font-size:14px}
 .eb-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.eb-row label{display:flex;align-items:center;gap:6px}.eb-row input[type=range]{width:110px}.eb-row .btn{margin-left:auto}
 
-/* touch controls */
-#touch{position:absolute;inset:0}
-.t-zone{position:absolute;left:12%;bottom:0;width:38%;height:72%}
-.t-stick{display:none;position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(120,190,255,.45);background:rgba(10,24,40,.25)}
+/* touch controls: two floating thumb sticks (AIM left, RCS right) + buttons; --tbs scales the buttons */
+#touch{position:absolute;inset:0;--tbs:1}
+.t-zone{position:absolute;bottom:0;height:74%;touch-action:none}
+.t-zone-aim{left:12%;width:38%}
+.t-zone-rcs{left:50%;width:27%}
+#touch.no-rcs .t-zone-rcs{display:none}
+.t-idle{position:absolute;left:50%;top:48%;width:96px;height:96px;margin:-48px 0 0 -48px;border:1.5px dashed rgba(120,190,255,.28);border-radius:50%;display:grid;place-items:center;pointer-events:none;transition:opacity .2s}
+.t-idle span{font-size:11px;font-weight:700;letter-spacing:.14em;color:rgba(190,230,255,.5)}
+.t-zone-rcs .t-idle{border-color:rgba(255,207,63,.28)}.t-zone-rcs .t-idle span{color:rgba(255,220,130,.55)}
+.t-zone.held .t-idle{opacity:0}
+.t-stick{display:none;position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(120,190,255,.45);background:rgba(10,24,40,.25);pointer-events:none}
 .t-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(79,195,255,.45);border:2px solid rgba(190,230,255,.8);transform:translate(-50%,-50%)}
-.t-throttle{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:12%;width:54px;height:58%;border:1px solid rgba(120,190,255,.45);border-radius:10px;background:rgba(10,24,40,.35);overflow:hidden;touch-action:none}
+.t-stick.rcs{border-color:rgba(255,207,63,.5)}.t-stick.rcs .t-knob{background:rgba(255,207,63,.4);border-color:rgba(255,236,180,.85)}
+.t-throttle{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:12%;width:calc(54px * var(--tbs));height:58%;border:1px solid rgba(120,190,255,.45);border-radius:10px;background:rgba(10,24,40,.35);overflow:hidden;touch-action:none}
 .t-thr-rev{position:absolute;left:0;right:0;bottom:0;height:18%;background:rgba(255,120,60,.15);border-top:1px dashed rgba(255,150,80,.6)}
 .t-thr-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,rgba(79,195,255,.25),rgba(79,195,255,.6))}.t-thr-fill.rev{background:rgba(255,140,60,.55)}
 .t-thr-lbl{position:absolute;left:0;right:0;top:6px;text-align:center;font-size:12px;color:#fff}
-.t-btn{position:absolute;border-radius:50%;border:2px solid rgba(120,190,255,.5);background:rgba(10,24,40,.4);color:#dff2ff;font-weight:700;font-size:13px;touch-action:none}
+.t-btn{position:absolute;border-radius:50%;border:2px solid rgba(120,190,255,.5);background:rgba(10,24,40,.4);color:#dff2ff;font-weight:700;font-size:13px;touch-action:none;transform:scale(var(--tbs))}
 .t-btn.on{background:rgba(79,195,255,.45);border-color:#fff}
 .t-fire{right:max(22px,env(safe-area-inset-right));bottom:16%;width:96px;height:96px;font-size:16px;border-color:rgba(255,100,100,.7)}
 .t-fire2{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:9%;width:72px;height:72px;border-color:rgba(255,207,63,.7)}
@@ -228,9 +240,9 @@ table.score tr.me td{background:rgba(79,195,255,.12)}
 .t-small{width:54px;height:54px;font-size:11px;border-radius:12px}
 #tWpn{right:calc(max(22px,env(safe-area-inset-right)) + 108px);bottom:calc(9% + 82px)}
 #tTgt{right:calc(max(22px,env(safe-area-inset-right)) + 94px);bottom:calc(16% + 150px)}
-#tRcs{left:calc(max(10px,env(safe-area-inset-left)) + 64px);bottom:calc(12% + 4px)}
-.t-roll{width:58px;height:58px;font-size:22px;bottom:calc(12% + 64px)}
+.t-stop{left:max(10px,env(safe-area-inset-left));bottom:calc(70% + 8px);height:40px;border-radius:10px;transform-origin:left bottom}
+.t-roll{width:58px;height:58px;font-size:22px;bottom:calc(12% + 4px)}
 #tRollL{left:calc(max(10px,env(safe-area-inset-left)) + 64px)}#tRollR{left:calc(max(10px,env(safe-area-inset-left)) + 128px)}
-@media (max-height:420px){.t-fire{width:80px;height:80px}.t-fire2{width:62px;height:62px}.t-boost{width:60px;height:60px;bottom:calc(16% + 88px)}.hud-el{font-size:12px}}
+@media (max-height:420px){.t-fire{width:80px;height:80px}.t-fire2{width:62px;height:62px}.t-boost{width:60px;height:60px;bottom:calc(16% + 88px)}.hud-el{font-size:12px}.t-idle{width:84px;height:84px;margin:-42px 0 0 -42px}}
 @media (max-width:600px){.panel{padding:12px}.menu-left{padding-left:4px}h2{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
