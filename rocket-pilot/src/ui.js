@@ -438,6 +438,7 @@ export class UI {
           <label>RCS stick strength <output>${C.rcsSens.toFixed(2)}</output><input id="sRcs" type="range" min="0.3" max="1" step="0.05" value="${C.rcsSens}"></label>
           <label>Button size <output>${C.touchSize.toFixed(2)}</output><input id="sTSize" type="range" min="0.75" max="1.4" step="0.05" value="${C.touchSize}"></label>
           <label class="chk"><input id="sHap" type="checkbox" ${C.touchHaptics ? 'checked' : ''}> Vibrate on button press</label>
+          <label>Controls guide<button id="sGuide" class="btn">Show again next flight</button></label>
           <h4 class="fg-h">Mouse</h4>
           <label>Mouse sensitivity <output>${C.mouseSens.toFixed(2)}</output><input id="sMouse" type="range" min="0.3" max="3" step="0.05" value="${C.mouseSens}"></label>
           <label class="chk"><input id="sInvM" type="checkbox" ${C.invertMouseY ? 'checked' : ''}> Invert mouse Y</label>
@@ -493,6 +494,7 @@ export class UI {
         q('#sInvSt').onchange = e => { C.invertStick = e.target.checked; saveSettings(); };
         q('#sRcsOn').onchange = e => { C.touchRcs = e.target.checked; saveSettings(); this.app.input.applyTouchPrefs(); };
         q('#sHap').onchange = e => { C.touchHaptics = e.target.checked; saveSettings(); };
+        q('#sGuide').onclick = () => { C.touchGuideSeen = false; saveSettings(); this.toast('The controls guide will show when you next fly'); };
         q('#sGSteer').onchange = e => { C.gyroSteer = e.target.value; saveSettings(); };
         q('#sInvP').onchange = e => { C.invertPitch = e.target.checked; saveSettings(); };
         q('#sInvS').onchange = e => { C.invertSteer = e.target.checked; saveSettings(); };
@@ -599,6 +601,7 @@ export class UI {
         <button id="paCam" class="btn">Camera: ${client.camMode === 'fp' ? 'First person' : 'Third person'}</button>
         <button id="paFA" class="btn">Flight Assist: ${S.assist.mode}</button>
         <button id="paScore" class="btn">Scoreboard</button>
+        ${this.app.input.touchVisible() && this.app.input.enabled ? '<button id="paGuide" class="btn">Touch controls guide</button>' : ''}
         <button id="paSet" class="btn">Settings</button>
         <button id="paLeave" class="btn danger">Leave match</button>
       </div>${offline ? '' : '<p class="note">LAN match keeps running while this menu is open.</p>'}`, 'dialog');
@@ -607,6 +610,7 @@ export class UI {
     p.querySelector('#paCam').onclick = () => { client.toggleCamera(); this.pause(client); };
     p.querySelector('#paFA').onclick = () => { this.app.cycleAssist(); this.pause(client); };
     p.querySelector('#paScore').onclick = () => this.scoreboard(client);
+    p.querySelector('#paGuide') && (p.querySelector('#paGuide').onclick = () => { p.querySelector('#paResume').click(); this.app.input.showGuide(); });
     p.querySelector('#paSet').onclick = () => { this.hidePanel('pause'); this.settings(() => { this.hidePanel('settings'); this.pause(client); }, true); };
     p.querySelector('#paLeave').onclick = () => { close(); this.app.leaveSession(); };
   }
@@ -658,9 +662,10 @@ const CONTROLS_HELP = `
 <li>Gyroscope: tilt forward/back = pitch, turn like a wheel = roll (or yaw)</li>
 <li>Left thumb, AIM area: stick = pitch + yaw (or roll, see settings)</li>
 <li>Right thumb, RCS area: stick = strafe left/right/up/down, at the same time as aiming</li>
-<li>⟲ ⟳ = roll (◀ ▶ = yaw when the stick rolls) · left slider = throttle, bottom = reverse · STOP = zero throttle</li>
-<li>FIRE = gun · MSL = rocket/missile (hold to lock) · BOOST · WPN = switch · TGT = next target</li>
-<li>Top bar: II menu · CAM camera · FA flight assist · SCORE · GYRO on/off · CTR recentre gyro</li></ul></div>
+<li>ROLL buttons spin the ship (they become YAW when the stick rolls) · THROTTLE slider: up = faster, REV = backwards · STOP = engine 0%</li>
+<li>GUN = hold to fire · ROCKET/MISSILE = keep the target ahead to lock, tap to launch · BOOST = hold · SWITCH = rocket ↔ missile · TARGET = next enemy</li>
+<li>Top bar: MENU · CAMERA · ASSIST · SCORE · GYRO on/off · GYRO CENTER</li>
+<li>Menu → Touch controls guide shows a numbered map of every control</li></ul></div>
 <div><h4>Keyboard + mouse</h4><ul>
 <li>Mouse (click to capture) or arrows = pitch/yaw · A/D = roll</li>
 <li>W/S = throttle · X = zero throttle · Shift = boost</li>

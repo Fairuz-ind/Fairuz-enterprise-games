@@ -5,6 +5,24 @@ import { S, saveSettings } from './settings.js';
 import { clamp } from './util.js';
 
 const DEG = Math.PI / 180;
+
+// small stroke icons for the touch controls (24×24, currentColor)
+const svg = d => `<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  gun: svg('<circle cx="12" cy="12" r="5.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>'),
+  missile: svg('<path d="M5 19l1-4 9-9a2.8 2.8 0 0 1 4 4l-9 9-4 1z"/><path d="M13 8l3 3M6 15l3 3M4 20l2-2"/>'),
+  swap: svg('<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'),
+  target: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.2"/>'),
+  boost: svg('<path d="M6 12l6-6 6 6M6 18l6-6 6 6"/>'),
+  stop: svg('<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>'),
+  rollL: svg('<path d="M5 13a7 7 0 1 0 2.5-5.4"/><path d="M7.5 3.5v4.2h4.2"/>'),
+  rollR: svg('<path d="M19 13a7 7 0 1 1-2.5-5.4"/><path d="M16.5 3.5v4.2h-4.2"/>'),
+  yawL: svg('<path d="M15 5l-7 7 7 7"/>'),
+  yawR: svg('<path d="M9 5l7 7-7 7"/>'),
+  aim: svg('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'),
+  strafe: svg('<rect x="9" y="9" width="6" height="6" rx="1"/><path d="M2 12h5M17 12h5M12 2v5M12 17v5M4 10l-2 2 2 2M20 10l2 2-2 2M10 4l2-2 2 2M10 20l2 2 2-2"/>'),
+};
+const SEC_NAME = { rocket: 'ROCKET', missile: 'MISSILE' };
 const zee = new THREE.Vector3(0, 0, 1);
 const qX = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // -90° about X
 
@@ -38,6 +56,10 @@ export class Input {
     this.touchRoot.style.display = show ? 'block' : 'none';
     document.body.classList.toggle('touchui', show);
     if (show) this.applyTouchPrefs();
+    if (!show) this.hideGuide();
+    // first flight on a touch device: explain every control once
+    clearTimeout(this.guideTimer);
+    if (show && !S.controls.touchGuideSeen) this.guideTimer = setTimeout(() => { if (this.enabled && this.touchRoot.style.display !== 'none') this.showGuide(); }, 900);
     if (!v) { this.releaseAll(); if (document.pointerLockElement) document.exitPointerLock?.(); }
   }
   releaseAll() {
@@ -95,19 +117,19 @@ export class Input {
     const root = document.createElement('div');
     root.id = 'touch';
     root.innerHTML = `
-      <div class="t-zone t-zone-aim" id="tAimZone"><div class="t-idle"><span>AIM</span></div></div>
-      <div class="t-zone t-zone-rcs" id="tRcsZone"><div class="t-idle"><span>RCS</span></div></div>
+      <div class="t-zone t-zone-aim" id="tAimZone"><div class="t-idle">${ICON.aim}<b>AIM</b><small id="tAimSub">pitch · turn</small></div></div>
+      <div class="t-zone t-zone-rcs" id="tRcsZone"><div class="t-idle">${ICON.strafe}<b>STRAFE</b><small>RCS slide</small></div></div>
       <div class="t-stick" id="tAimBase"><div class="t-knob"></div></div>
       <div class="t-stick rcs" id="tRcsBase"><div class="t-knob"></div></div>
-      <button class="t-btn t-small t-stop" id="tStop" aria-label="Zero throttle">STOP</button>
-      <div class="t-throttle" id="tThr"><div class="t-thr-rev"></div><div class="t-thr-fill" id="tThrFill"></div><div class="t-thr-lbl" id="tThrLbl">0%</div></div>
-      <button class="t-btn t-roll" id="tRollL" aria-label="Roll left">⟲</button>
-      <button class="t-btn t-roll" id="tRollR" aria-label="Roll right">⟳</button>
-      <button class="t-btn t-fire" id="tFire">FIRE</button>
-      <button class="t-btn t-fire2" id="tFire2">MSL</button>
-      <button class="t-btn t-boost" id="tBoost">BOOST</button>
-      <button class="t-btn t-small" id="tWpn">WPN</button>
-      <button class="t-btn t-small" id="tTgt">TGT</button>
+      <button class="t-btn t-small t-stop" id="tStop" aria-label="Throttle to zero">${ICON.stop}<b>STOP</b></button>
+      <div class="t-throttle" id="tThr" role="slider" aria-label="Throttle"><div class="t-thr-cap">THROTTLE</div><div class="t-thr-rev"><span>REV</span></div><div class="t-thr-fill" id="tThrFill"></div><div class="t-thr-lbl" id="tThrLbl">0%</div></div>
+      <button class="t-btn t-roll" id="tRollL"><span class="ic"></span><b>ROLL</b></button>
+      <button class="t-btn t-roll" id="tRollR"><span class="ic"></span><b>ROLL</b></button>
+      <button class="t-btn t-fire t-wpn" id="tFire" aria-label="Gun, hold to fire">${ICON.gun}<b>GUN</b><small id="tFireSub">HOLD</small><i class="t-bar"><i id="tHeat"></i></i></button>
+      <button class="t-btn t-fire2 t-wpn" id="tFire2" aria-label="Rocket or missile, tap to launch">${ICON.missile}<b id="tSecName">ROCKET</b><small id="tSecSub">—</small><i class="t-bar lock"><i id="tLock"></i></i></button>
+      <button class="t-btn t-boost" id="tBoost" aria-label="Boost, hold">${ICON.boost}<b>BOOST</b><small id="tBoostSub">HOLD</small></button>
+      <button class="t-btn t-small t-wpn" id="tWpn" aria-label="Switch rocket or missile">${ICON.swap}<b>SWITCH</b><small id="tWpnSub">—</small></button>
+      <button class="t-btn t-small t-wpn" id="tTgt" aria-label="Next target">${ICON.target}<b>TARGET</b><small id="tTgtSub">NONE</small></button>
     `;
     this.layer.appendChild(root);
     this.touchRoot = root;
@@ -174,16 +196,139 @@ export class Input {
     tap('tWpn', () => this.emit('cycleWeapon'));
     tap('tTgt', () => this.emit('cycleTarget'));
     tap('tStop', () => { this.throttle = 0; });
-    this.setFire2Label = (s) => { $('tFire2').textContent = s; };
+    this.tEls = {
+      fire: $('tFire'), fireSub: $('tFireSub'), heat: $('tHeat'),
+      sec: $('tFire2'), secName: $('tSecName'), secSub: $('tSecSub'), lock: $('tLock'),
+      wpn: $('tWpn'), wpnSub: $('tWpnSub'), tgt: $('tTgt'), tgtSub: $('tTgtSub'),
+      boost: $('tBoost'), boostSub: $('tBoostSub'),
+    };
+    this.tCache = {};
     this.applyTouchPrefs();
   }
+  // live state on the buttons, so each one says what it will do right now
+  setTouchState(s) {
+    if (!this.tEls || this.touchRoot.style.display === 'none') return;
+    const E = this.tEls, c = this.tCache;
+    const txt = (k, el, v) => { if (c[k] !== v) { c[k] = v; el.textContent = v; } };
+    const cls = (k, el, name, on) => { const key = k + name; if (c[key] !== on) { c[key] = on; el.classList.toggle(name, on); } };
+    const w = (k, el, f) => { const v = Math.round(clamp(f, 0, 1) * 100) + '%'; if (c[k] !== v) { c[k] = v; el.style.width = v; } };
+    cls('root', this.touchRoot, 'nocombat', !s.combat);
+    // gun
+    const gunOff = s.safe || !s.guns;
+    cls('fire', E.fire, 'dis', gunOff);
+    cls('fire', E.fire, 'hot', !!s.overheated);
+    txt('fireSub', E.fireSub, !s.guns ? 'NO GUN' : s.safe ? 'SAFE ZONE' : s.overheated ? 'OVERHEAT' : 'HOLD');
+    w('heat', E.heat, s.heat);
+    // rocket / missile
+    const n = s.sec ? s.ammo : 0;
+    txt('secName', E.secName, s.sec ? SEC_NAME[s.sec] : 'EMPTY');
+    cls('sec', E.sec, 'dis', !s.sec || s.safe);
+    cls('sec', E.sec, 'locked', s.lockState === 'locked');
+    txt('secSub', E.secSub, !s.sec ? 'NO AMMO' : s.safe ? 'SAFE ZONE' : s.lockState === 'locked' ? 'LOCKED' : s.lockState === 'locking' ? `LOCK ${Math.round(s.lockProg * 100)}%` : `${n} LEFT`);
+    w('lock', E.lock, s.sec ? s.lockProg : 0);
+    // switch / target / boost
+    txt('wpnSub', E.wpnSub, s.otherSec ? '→ ' + SEC_NAME[s.otherSec] : 'ONLY ONE');
+    cls('wpn', E.wpn, 'dis', !s.otherSec);
+    txt('tgtSub', E.tgtSub, s.target || 'NONE');
+    txt('boostSub', E.boostSub, s.boostOk ? 'HOLD' : 'NO FUEL');
+    cls('boost', E.boost, 'dis', !s.boostOk);
+  }
+  // ---------------- controls guide ----------------
+  // Highlights every on-screen control with a numbered label beside it. Tap anywhere to close.
+  showGuide() {
+    if (!this.touchRoot || this.touchRoot.style.display === 'none') return false;
+    this.hideGuide();
+    this.releaseAll();
+    const C = S.controls, rollStick = C.stickX === 'roll', combat = !this.touchRoot.classList.contains('nocombat');
+    // [selectors (one highlight around all of them), name, what it does]; numbered in reading order
+    const items = [
+      [['#tAimZone .t-idle'], 'AIM', rollStick ? 'Drag: nose up/down + roll' : 'Drag: nose up/down + turn'],
+      C.touchRcs && [['#tRcsZone .t-idle'], 'STRAFE', 'Drag: slide sideways, up or down'],
+      [['#tThr'], 'THROTTLE', 'Up = faster · REV = backwards'],
+      [['#tStop'], 'STOP', 'Engine power to 0%'],
+      [['#tRollL', '#tRollR'], rollStick ? 'YAW' : 'ROLL', rollStick ? 'Turn nose left / right' : 'Spin left / right'],
+      [['#tBoost'], 'BOOST', 'Hold: extra thrust'],
+      combat && [['#tFire'], 'GUN', 'Hold to fire · bar = heat'],
+      combat && [['#tFire2'], 'ROCKET / MISSILE', 'Target ahead = lock, tap = launch'],
+      combat && [['#tWpn'], 'SWITCH', 'Rocket ↔ missile'],
+      combat && [['#tTgt'], 'TARGET', 'Next enemy'],
+      [['#hbPause', '#hbCam', '#hbFA', '#hbScore', '#hbGyro', '#hbCal'], 'TOP BAR', 'Menu · camera · flight assist · score · gyro'],
+    ].filter(Boolean);
+    const g = document.createElement('div');
+    g.id = 'tGuide';
+    g.setAttribute('role', 'dialog');
+    g.setAttribute('aria-label', 'Touch controls guide');
+    g.innerHTML = `<svg class="tg-lines" width="100%" height="100%"></svg><div class="tg-title"><b>TOUCH CONTROLS</b><span>Tap anywhere to fly · open again from Menu</span></div>`;
+    this.layer.appendChild(g);
+    const lines = g.firstElementChild;
+    const W = innerWidth, H = innerHeight, pad = 6;
+    const visible = el => el && getComputedStyle(el).display !== 'none' && !el.closest('.hide') && el.getBoundingClientRect().width > 4;
+    const targets = [];
+    items.forEach(([sels, name, desc]) => {
+      const els = sels.map(q => document.querySelector(q)).filter(visible);
+      if (!els.length) return;
+      const r = { l: 1e9, t: 1e9, r: -1e9, b: -1e9 };
+      for (const el of els) { const q = el.getBoundingClientRect(); r.l = Math.min(r.l, q.left); r.t = Math.min(r.t, q.top); r.r = Math.max(r.r, q.right); r.b = Math.max(r.b, q.bottom); }
+      r.l -= 4; r.t -= 4; r.r += 4; r.b += 4;
+      targets.push({ r, name, desc, n: targets.length + 1 });
+    });
+    const tt = g.querySelector('.tg-title').getBoundingClientRect();
+    const placed = [{ l: tt.left, t: tt.top, r: tt.right, b: tt.bottom }];
+    const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+    for (const tg of targets) {
+      const r = tg.r, hl = document.createElement('div');
+      hl.className = 'tg-hl';
+      Object.assign(hl.style, { left: r.l + 'px', top: r.t + 'px', width: r.r - r.l + 'px', height: r.b - r.t + 'px' });
+      hl.innerHTML = `<i>${tg.n}</i>`;
+      g.appendChild(hl);
+    }
+    // place the most crowded controls first, each label where it covers nothing important
+    const crowd = tg => targets.filter(o => o !== tg && Math.hypot((o.r.l + o.r.r - tg.r.l - tg.r.r) / 2, (o.r.t + o.r.b - tg.r.t - tg.r.b) / 2) < 170).length;
+    for (const tg of [...targets].sort((a, b) => crowd(b) - crowd(a))) {
+      const r = tg.r, cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2;
+      const c = document.createElement('div');
+      c.className = 'tg-c';
+      c.innerHTML = `<b><i>${tg.n}</i>${tg.name}</b><span>${tg.desc}</span>`;
+      g.appendChild(c);
+      const w = c.offsetWidth, h = c.offsetHeight;
+      const xs = [r.l - w - 10, r.l - w - 70, r.l - w - 140, r.r + 10, r.r + 70, cx - w / 2];
+      const ys = [cy - h / 2, r.t - h - 8, r.b + 8, cy - h * 1.5, cy + h / 2];
+      let best = null, bestScore = Infinity;
+      for (const x0 of xs) for (const y0 of ys) {
+        const x = Math.min(Math.max(pad, x0), W - w - pad), y = Math.min(Math.max(pad, y0), H - h - pad);
+        const bx = { l: x, t: y, r: x + w, b: y + h };
+        let score = Math.hypot(x + w / 2 - cx, y + h / 2 - cy) * 0.6;
+        for (const o of placed) score += overlap(bx, o) * 25;
+        for (const o of targets) score += overlap(bx, o.r) * (o === tg ? 12 : 8);
+        if (score < bestScore) { bestScore = score; best = bx; }
+      }
+      c.style.left = best.l + 'px'; c.style.top = best.t + 'px';
+      placed.push(best);
+      // connector from the label to its control
+      const px = Math.min(Math.max(cx, best.l), best.r), py = Math.min(Math.max(cy, best.t), best.b);
+      const qx = Math.min(Math.max(px, r.l), r.r), qy = Math.min(Math.max(py, r.t), r.b);
+      if (Math.hypot(px - qx, py - qy) > 6) lines.insertAdjacentHTML('beforeend', `<line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}"/>`);
+    }
+    const close = e => { e.preventDefault(); this.hideGuide(); };
+    g.addEventListener('pointerdown', close);
+    this.guideEl = g;
+    return true;
+  }
+  hideGuide() {
+    if (!this.guideEl) return;
+    this.guideEl.remove(); this.guideEl = null;
+    if (!S.controls.touchGuideSeen) { S.controls.touchGuideSeen = true; saveSettings(); }
+  }
+
   // labels and sizes that follow the Controls settings
   applyTouchPrefs() {
     const r = this.touchRoot; if (!r) return;
     const C = S.controls, yawBtns = C.stickX === 'roll';
     const L = r.querySelector('#tRollL'), Rb = r.querySelector('#tRollR');
-    L.textContent = yawBtns ? '◀' : '⟲'; Rb.textContent = yawBtns ? '▶' : '⟳';
+    L.querySelector('.ic').innerHTML = yawBtns ? ICON.yawL : ICON.rollL; Rb.querySelector('.ic').innerHTML = yawBtns ? ICON.yawR : ICON.rollR;
+    L.querySelector('b').textContent = Rb.querySelector('b').textContent = yawBtns ? 'YAW' : 'ROLL';
     L.setAttribute('aria-label', yawBtns ? 'Yaw left' : 'Roll left'); Rb.setAttribute('aria-label', yawBtns ? 'Yaw right' : 'Roll right');
+    r.querySelector('#tAimSub').textContent = yawBtns ? 'pitch · roll' : 'pitch · turn';
     r.style.setProperty('--tbs', String(C.touchSize || 1));
     r.classList.toggle('no-rcs', !C.touchRcs);
   }

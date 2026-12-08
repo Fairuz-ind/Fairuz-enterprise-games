@@ -39,7 +39,7 @@ export const HUD_PRESETS = {
   touch: {
     flight:  { x: 0.085, y: 0.135, ax: 0, ay: 0, s: 0.62, o: 0.95, v: true },
     status:  { x: 0.255, y: 0.135, ax: 0, ay: 0, s: 0.62, o: 0.95, v: true },
-    weapons: { x: 0.745, y: 0.135, ax: 1, ay: 0, s: 0.62, o: 0.95, v: true },
+    weapons: { x: 0.745, y: 0.255, ax: 1, ay: 0, s: 0.62, o: 0.95, v: true },
     radar:   { x: 0.985, y: 0.015, ax: 1, ay: 0, s: 0.62, o: 0.95, v: true },
     target:  { x: 0.75, y: 0.015, ax: 1, ay: 0, s: 0.7, o: 0.95, v: true },
     match:   { x: 0.5, y: 0.012, ax: 0.5, ay: 0, s: 0.7, o: 0.95, v: true },
@@ -71,6 +71,7 @@ export const DEFAULTS = {
     touchRcs: true,      // show the RCS strafe stick
     touchSize: 1.0,      // on-screen button scale
     touchHaptics: true,  // short vibration on button press (Android)
+    touchGuideSeen: false, // the numbered controls guide shows on the first touch flight
     calib: null,   // calibrated neutral quaternion [x,y,z,w]
   },
   assist: { mode: 'full', rotPitch: true, rotYaw: true, rotRoll: true, trans: true },

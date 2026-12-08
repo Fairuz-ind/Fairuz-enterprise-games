@@ -337,7 +337,6 @@ export class GameClient {
     const i = opts.indexOf(this.sec);
     this.sec = opts[(i + 1) % opts.length];
     this.lockT = 0; this.lockState = null;
-    this.app.input.setFire2Label(this.sec === 'rocket' ? 'HRK' : 'GMS');
   }
   enemiesVisible() {
     const out = [];
@@ -880,8 +879,16 @@ export class GameClient {
     } else if (this.mode === 'practice') mh += `<div class="ms">Drones: shoot to practise · ${me?.stats.kills || 0} down</div>`;
     else if (this.mode === 'free') mh += `<div class="ms">Free Flight · no combat</div>`;
     const am = { full: 'FULL', partial: 'PARTIAL', manual: 'MANUAL', custom: 'CUSTOM' }[S.assist.mode];
+    const combat = !!this.M.combat;
+    this.app.input.setTouchState({
+      combat, safe: combat && this.inSafe, guns: this.guns, heat: this.heat / CFG.weapons.gun.overheatAt, overheated: this.overheated,
+      sec: this.sec, ammo: this.sec ? this.ammo[this.sec] : 0,
+      otherSec: ['rocket', 'missile'].find(w => w !== this.sec && this.ammo[w] > 0) || null,
+      lockState: this.lockState, lockProg: this.sec ? this.lockT / CFG.weapons[this.sec].lockTime : 0,
+      target: target ? target.name : null, boostOk: st.fuel > 0 && st.energy > 2,
+    });
     hud.update({
-      camMode: this.camMode, speed: sp, accelG: st.gForce, alt: st.alt, heading, throttle: inp.throttle, assist: am, zone: W.zoneAt(st.p),
+      camMode: this.camMode, combat, speed: sp, accelG: st.gForce, alt: st.alt, heading, throttle: inp.throttle, assist: am, zone: W.zoneAt(st.p),
       shield: this.shield, hull: this.hull, hullMax: this.rules.hullMax, fuel: st.fuel, energy: st.energy, comp: this.comp,
       heat: this.heat, overheated: this.overheated, guns: this.guns, sec: this.sec, ammo: this.ammo, lockState: this.lockState,
       lockProg: this.sec ? this.lockT / CFG.weapons[this.sec].lockTime : 0, secReady: this.sec && this.ammo[this.sec] > 0,

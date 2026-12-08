@@ -50,12 +50,12 @@ export class HUD {
       <div id="hHint"></div>
       <div id="hDamage"></div>
       <div id="hTopBtns">
-        <button id="hbPause" aria-label="Menu">II</button>
-        <button id="hbCam">CAM</button>
-        <button id="hbFA">FA</button>
-        <button id="hbScore">SCORE</button>
-        <button id="hbGyro" class="touch-only" aria-label="Gyroscope on or off">GYRO</button>
-        <button id="hbCal" class="touch-only" aria-label="Recentre gyroscope">CTR</button>
+        <button id="hbPause" aria-label="Menu"><small>MENU</small><b>❚❚</b></button>
+        <button id="hbCam" aria-label="Switch camera"><small>CAMERA</small><b id="hbCamV">3RD</b></button>
+        <button id="hbFA" aria-label="Change flight assist"><small>ASSIST</small><b id="hbFAV">FULL</b></button>
+        <button id="hbScore" aria-label="Scoreboard"><small>SCORE</small><b>≡</b></button>
+        <button id="hbGyro" class="touch-only" aria-label="Gyroscope on or off"><small>GYRO</small><b id="hbGyroV">OFF</b></button>
+        <button id="hbCal" class="touch-only" aria-label="Recentre gyroscope"><small>GYRO</small><b>CENTER</b></button>
         <button id="hbDock" class="hide">DOCK</button>
       </div>`;
     layer.appendChild(el);
@@ -169,6 +169,9 @@ export class HUD {
   update(h) {
     if (!this.visible) return;
     if (h.camMode !== this.mode) this.applyLayout(h.camMode);
+    if (this.cache.nc !== !h.combat) { this.cache.nc = !h.combat; this.el.classList.toggle('nocombat', !h.combat); }
+    this.set('hbCamV', h.camMode === 'fp' ? '1ST' : '3RD');
+    this.set('hbFAV', { FULL: 'FULL', PARTIAL: 'PART', MANUAL: 'OFF', CUSTOM: 'CUST' }[h.assist] || h.assist);
     this.set('hSpd', String(Math.round(h.speed)));
     this.set('hAcc', h.accelG.toFixed(1) + ' g');
     this.set('hAlt', fmtDist(h.alt));

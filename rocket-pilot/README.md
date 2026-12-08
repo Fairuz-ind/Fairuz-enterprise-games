@@ -42,20 +42,30 @@ Buka alamat yang dicetak server di HP/PC yang terhubung ke Wi‑Fi yang sama.
 
 ## Kontrol sentuh (HP)
 
-Semua aksi bisa dilakukan tanpa keyboard. Dua stick bisa dipakai bersamaan dengan tombol lain (multi-touch).
+Semua aksi bisa dilakukan tanpa keyboard, dan dua stick bisa dipakai bersamaan dengan tombol lain (multi-touch). Setiap tombol punya ikon, nama fungsi, dan status langsung, misalnya `SAFE ZONE`, `OVERHEAT`, `LOCK 60%`, `LOCKED`, sisa amunisi, atau nama target. Tombol yang sedang tidak bisa dipakai tampil redup beserta alasannya. Di Free Flight, tombol senjata disembunyikan.
+
+Saat pertama kali terbang di HP, muncul **panduan kontrol bernomor**: setiap kontrol disorot dan diberi label penjelasan. Panduan ini bisa dibuka lagi lewat **Menu → Touch controls guide**.
 
 | Kontrol | Fungsi |
 |---|---|
-| Area **AIM** (jempol kiri) | stick mengambang: pitch + yaw (atau pitch + roll, lihat Settings) |
-| Area **RCS** (jempol kanan) | stick mengambang: strafe kiri/kanan, naik/turun |
-| Slider kiri | throttle; bagian bawah (oranye) = mundur/retro |
-| STOP | throttle nol |
-| ⟲ ⟳ | roll (berubah jadi ◀ ▶ = yaw kalau stick diset ke roll) |
-| FIRE / MSL | gun / rocket-misil (tahan untuk lock) |
-| BOOST, WPN, TGT | boost, ganti senjata, ganti target |
-| Bar atas | II menu · CAM kamera · FA flight assist · SCORE · GYRO on/off · CTR kalibrasi tengah gyro |
+| **AIM** (jempol kiri) | stick mengambang: hidung naik/turun + belok (atau roll, lihat Settings) |
+| **STRAFE** (jempol kanan) | stick mengambang: geser kiri/kanan, naik/turun (RCS) |
+| **THROTTLE** (slider kiri) | naik = lebih cepat, zona **REV** = mundur |
+| **STOP** | throttle ke 0% |
+| **ROLL** ⟲ ⟳ | putar kiri/kanan (jadi **YAW** ◀ ▶ kalau stick diset ke roll) |
+| **GUN** | tahan untuk menembak; bar = panas gun |
+| **ROCKET / MISSILE** | arahkan target ke depan sampai `LOCKED`, lalu tap untuk meluncurkan |
+| **SWITCH** | ganti rocket ↔ missile (label menunjukkan senjata berikutnya) |
+| **TARGET** | pilih musuh berikutnya (label menunjukkan target sekarang) |
+| **BOOST** | tahan untuk dorongan ekstra |
+| Bar atas | MENU · CAMERA (3RD/1ST) · ASSIST (FULL/PART/OFF) · SCORE · GYRO (ON/OFF) · GYRO CENTER |
 
-Di **Settings → Controls → Touch controls** bisa diatur: sumbu horizontal stick (yaw/roll), sensitivitas dan kurva respons stick, invert, stick RCS on/off dan kekuatannya, ukuran tombol, dan getar saat tombol ditekan.
+Di **Settings → Controls → Touch controls** bisa diatur:
+- sumbu horizontal stick (yaw atau roll)
+- sensitivitas dan kurva respons stick, invert stick
+- stick RCS on/off dan kekuatannya
+- ukuran tombol dan getar saat tombol ditekan
+- tombol untuk menampilkan panduan lagi di penerbangan berikutnya
 
 ## Kontrol PC
 

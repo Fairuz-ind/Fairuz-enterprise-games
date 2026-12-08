@@ -102,7 +102,7 @@ class App {
     const g = document.getElementById('hbGyro'), cal = document.getElementById('hbCal');
     if (!g) return;
     g.classList.toggle('on', !!S.controls.gyro);
-    g.textContent = S.controls.gyro ? 'GYRO ✓' : 'GYRO';
+    document.getElementById('hbGyroV').textContent = S.controls.gyro ? 'ON' : 'OFF';
     cal.classList.toggle('hide', !S.controls.gyro);
   }
   cycleAssist() {
