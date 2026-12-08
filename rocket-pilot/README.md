@@ -1,5 +1,7 @@
 # Rocket Pilot
 
+**Versi 1.0** (rilis final) · © 2026 Fairuz Enterprise
+
 Game pertarungan pesawat luar angkasa 3D low-poly (militer-futuristik) di orbit Bumi, dibangun dari *Rocket Pilot Master GDD*.
 Build ini berupa web game (Three.js) yang jalan di Chrome Android dan desktop, ditambah server LAN kecil tanpa dependensi untuk multiplayer lewat Wi‑Fi.
 
@@ -82,7 +84,7 @@ Di **Settings → Controls → Touch controls** bisa diatur:
 | C, G | ganti kamera, ganti Flight Assist |
 | H | dock (dalam hangar), Tab = skor, Esc = pause, Y = kalibrasi gyro |
 
-## Nilai sementara (TBD)
+## Nilai yang bisa diatur (TBD di GDD)
 
 Semua keputusan yang di GDD masih TBD ada di `src/config.js` dan ditandai komentar `TBD`: Hull max dan damage per senjata, aturan overflow shield→hull, component damage (visual/gameplay), jumlah nyawa, heat gun, batas berat loadout, damage tabrakan/atmosfer/batas arena, durasi intro, dan lainnya. Sebagian juga bisa diubah per room di menu Play/Multiplayer → *Provisional rules*. Ubah nilainya lalu jalankan `npm run build`.
 
@@ -111,8 +113,12 @@ Credit tampil di dalam game pada tiga tempat: intro "FAIRUZ ENTERPRISE mempersem
 
 © 2026 Fairuz Enterprise. Hak cipta dilindungi.
 
+## Riwayat versi
+
+- **1.0** (Desember 2026): rilis final. Semua fitur dari GDD di atas, kontrol sentuh penuh dengan panduan di layar, multiplayer LAN, dan kredit Fairuz Enterprise.
+
 ## Batasan yang perlu diketahui
 
-- Engine di GDD masih TBD; prototipe ini memakai web (Three.js) agar langsung bisa dimainkan di Android tanpa store. Logika game dipisah dari rendering sehingga bisa dipindah ke engine lain.
+- Engine di GDD masih TBD; game ini memakai web (Three.js) agar langsung bisa dimainkan di Android tanpa store. Logika game dipisah dari rendering sehingga bisa dipindah ke engine lain.
 - Host dalam LAN adalah perangkat yang membuat room (browser-nya menjalankan simulasi); server Node hanya meneruskan pesan. Jika host keluar, match berakhir (sesuai GDD).
 - Model, efek, dan musik dibuat secara prosedural sebagai placeholder art.

@@ -7,6 +7,8 @@ import { SHIPS } from './ships.js';
 import { audio } from './audio.js';
 import { esc, fmtTime, clamp } from './util.js';
 
+// set by build.mjs from package.json ("1.0.0" shows as "1.0")
+const VERSION = (typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev').replace(/\.0$/, '');
 const COLORS = ['#3fa9ff', '#ff4a4a', '#ffd23f', '#3ddc84', '#c17bff', '#ff8a3d', '#3de0e0', '#ff5fb0', '#e8edf2', '#9ccc3d'];
 const STATUS_LABEL = { lobby: 'In Lobby', in_station: 'In Station', active: 'Active', eliminated: 'Eliminated', respawning: 'Respawning', out: 'Spectating (out)', disconnected: 'Disconnected' };
 const sel = (opts, v) => opts.map(([val, lab]) => `<option value="${val}" ${String(val) === String(v) ? 'selected' : ''}>${lab}</option>`).join('');
@@ -66,7 +68,7 @@ export class UI {
           <button id="mCredits" class="nav">Credits</button>
           <button id="mExit" class="nav back">Exit</button>
         </nav>
-        <div class="credit-line"><span>DIKEMBANGKAN OLEH</span><b>FAIRUZ ENTERPRISE</b><small>© 2026 · Rocket Pilot v0.1</small></div>
+        <div class="credit-line"><span>DIKEMBANGKAN OLEH</span><b>FAIRUZ ENTERPRISE</b><small>© 2026 · Rocket Pilot v${VERSION}</small></div>
         <div class="foot">Pilot <b>${esc(S.name)}</b> · ${esc(SHIPS[S.ship].name)}</div>
       </div>`, el => {
       el.querySelector('#mPlay').onclick = () => this.playMenu();
@@ -95,6 +97,7 @@ export class UI {
           <div class="cr-brand">FAIRUZ ENTERPRISE</div>
           <div class="cr-sub">mempersembahkan</div>
           <div class="logo cr-logo"><span class="l1">ROCKET</span><span class="l2">PILOT</span></div>
+          <div class="cr-ver">Versi ${VERSION}</div>
           <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
           <p class="cr-end">Terima kasih telah bermain.<br>Sampai jumpa di orbit, pilot.</p>
           <p class="cr-c">© 2026 FAIRUZ ENTERPRISE</p>
@@ -674,7 +677,7 @@ export class UI {
         <td class="n">${r.kills}</td><td class="n">${r.deaths}</td><td class="n">${r.assists}</td><td class="n">${r.dmgDealt}</td><td class="n">${r.dmgRecv}</td><td class="n">${fmtTime(r.survival)}</td></tr>`).join('')}</tbody></table></div>
       <div class="btnrow">${host ? '<button id="reLobby" class="btn primary">Back to lobby</button>' : ''}${!this.app.session?.relay ? '<button id="reAgain" class="btn primary">Play again</button>' : ''}<button id="reMenu" class="btn back">Main menu</button></div>
       ${this.app.session?.relay && !client.isHost ? '<p class="note">Waiting for the host…</p>' : ''}
-      <p class="res-credit">Rocket Pilot · © 2026 Fairuz Enterprise</p>`, 'dialog wide results');
+      <p class="res-credit">Rocket Pilot v${VERSION} · © 2026 Fairuz Enterprise</p>`, 'dialog wide results');
     p.querySelector('#reMenu').onclick = () => { this.hidePanel('results'); this.app.leaveSession(); };
     p.querySelector('#reLobby') && (p.querySelector('#reLobby').onclick = () => { this.hidePanel('results'); this.app.hostBackToLobby(); });
     p.querySelector('#reAgain') && (p.querySelector('#reAgain').onclick = () => { this.hidePanel('results'); this.app.restartOffline(); });
