@@ -16,6 +16,7 @@ npm start         # server LAN: http://<ip-anda>:8080 (+ https di 8443)
 Buka alamat yang dicetak server di HP/PC yang terhubung ke Wi‑Fi yang sama.
 
 - **Main langsung tanpa install**: buka `rocket-pilot/dist/` di GitHub Pages repo ini (mode offline vs AI; multiplayer LAN tetap butuh `npm start` di salah satu perangkat).
+- **APK Android**: [`apk/rocket-pilot.apk`](../apk/rocket-pilot.apk) (255 KB, Android 5.0+). Layar penuh landscape, tanpa browser dan tanpa internet, berisi semua mode offline melawan AI. Tombol Kembali sekali membuka menu jeda, dua kali keluar. Multiplayer Wi‑Fi dimainkan lewat versi browser dengan server LAN.
 
 - **Gyroscope di Android** butuh HTTPS: buka `https://<ip-host>:8443` lalu terima peringatan sertifikat sekali saja (sertifikat self-signed dibuat otomatis lewat `openssl` di `server/cert/`).
 - **Offline/tanpa server**: `dist/rocket-pilot-standalone.html` bisa dibuka langsung. Semua mode offline (FFA dan Team melawan AI, Practice, Free Flight) jalan; multiplayer LAN butuh server.
@@ -98,6 +99,7 @@ src/ships.js     10 pesawat low-poly prosedural          src/net.js     relay We
 src/hud.js       HUD + editor layout                     src/ui.js      menu, hangar, lobby, hasil
 src/input.js     gyro, sentuh, keyboard, mouse           src/audio.js   suara & musik WebAudio
 server/server.js server LAN (static + WebSocket relay + UDP discovery + HTTPS)
+src/icon.svg     ikon game & APK (dirender ke src/icons/*.png)
 ```
 
 ## Kredit
@@ -115,7 +117,7 @@ Credit tampil di dalam game pada tiga tempat: intro "FAIRUZ ENTERPRISE mempersem
 
 ## Riwayat versi
 
-- **1.0** (Desember 2026): rilis final. Semua fitur dari GDD di atas, kontrol sentuh penuh dengan panduan di layar, multiplayer LAN, dan kredit Fairuz Enterprise.
+- **1.0** (Desember 2026): rilis final. Semua fitur dari GDD di atas, kontrol sentuh penuh dengan panduan di layar, multiplayer LAN, dan kredit Fairuz Enterprise. Tersedia juga sebagai APK Android dengan ikon baru.
 
 ## Batasan yang perlu diketahui
 

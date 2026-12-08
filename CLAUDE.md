@@ -25,3 +25,4 @@ Setiap game atau tool baru, dan setiap pembaruan besar pada game yang sudah ada,
 
 - Taruh game di folder sendiri, dengan `index.html` yang bisa langsung dimainkan.
 - Tambahkan kartu di `index.html` root dan baris di tabel "Daftar Game" pada `README.md` root.
+- Kalau game dibuat APK: file di `apk/<folder-game>.apk`, ikon 128×128 di `apk/icons/<folder-game>.png`, lalu tambahkan kartu di bagian "Download APK" `index.html` dan baris di tabel "Download APK" `README.md`.
