@@ -22,6 +22,20 @@ Buka alamat yang dicetak server di HP/PC yang terhubung ke Wi‑Fi yang sama.
 - **Offline/tanpa server**: `dist/rocket-pilot-standalone.html` bisa dibuka langsung. Semua mode offline (FFA dan Team melawan AI, Practice, Free Flight) jalan; multiplayer LAN butuh server.
 - Bisa di-*install* sebagai aplikasi (PWA) dari menu Chrome → *Add to Home screen*; layar otomatis landscape + fullscreen.
 
+## Membangun APK
+
+Proyek Android ada di `android/` (Gradle, tanpa library tambahan). Isinya pembungkus WebView yang sama dengan APK Fairuz Enterprise lainnya; game diambil dari `dist/rocket-pilot-standalone.html`.
+
+- **Di GitHub:** tab *Actions* → *Rocket Pilot APK* → *Run workflow*. Setelah selesai, APK ada di bagian *Artifacts* pada halaman run. Workflow ini juga jalan otomatis di setiap pull request yang mengubah `rocket-pilot/`.
+- **Di komputer** (Android Studio atau JDK 17 + Android SDK):
+  ```bash
+  npm install && npm run build      # game dulu
+  cd android && ./gradlew assembleRelease
+  ```
+  Hasilnya di `android/app/build/outputs/apk/release/`.
+- **Tanda tangan:** APK rilis harus ditandatangani dengan kunci `rocket-pilot-release.p12` (alias `rocketpilot`) supaya bisa dipasang menimpa versi sebelumnya. Kunci ini **tidak** disimpan di repo. Di komputer: salin `android/keystore.properties.example` menjadi `android/keystore.properties` lalu isi. Di GitHub: tambahkan secrets `ROCKET_PILOT_KEYSTORE_BASE64` (isi file `.p12` dalam base64) dan `ROCKET_PILOT_KEYSTORE_PASSWORD`. Tanpa kunci, workflow membuat APK debug untuk dites saja.
+- **Versi APK:** naikkan `versionCode` dan `versionName` di `android/app/build.gradle` setiap rilis.
+
 ## Isi game (sesuai GDD)
 
 | Fitur | Status |
@@ -100,6 +114,7 @@ src/hud.js       HUD + editor layout                     src/ui.js      menu, ha
 src/input.js     gyro, sentuh, keyboard, mouse           src/audio.js   suara & musik WebAudio
 server/server.js server LAN (static + WebSocket relay + UDP discovery + HTTPS)
 src/icon.svg     ikon game & APK (dirender ke src/icons/*.png)
+android/         proyek Android untuk APK (lihat "Membangun APK")
 ```
 
 ## Kredit

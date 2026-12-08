@@ -1,0 +1,17 @@
+// Proyek Android untuk APK Rocket Pilot · © 2026 Fairuz Enterprise
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'RocketPilot'
+include ':app'

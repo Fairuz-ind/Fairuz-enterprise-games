@@ -1,0 +1,71 @@
+// Game diambil dari ../dist/rocket-pilot-standalone.html (hasil `npm run build`)
+// dan dimasukkan ke APK sebagai assets/index.html.
+//
+// Tanda tangan rilis: isi android/keystore.properties (jangan di-commit) atau
+// variabel lingkungan RP_KEYSTORE, RP_KEYSTORE_PASSWORD, RP_KEY_ALIAS, RP_KEY_PASSWORD.
+plugins {
+    id 'com.android.application'
+}
+
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
+def signValue = { String prop, String env -> keystoreProps.getProperty(prop) ?: System.getenv(env) }
+def releaseStore = signValue('storeFile', 'RP_KEYSTORE')
+
+def gameHtml = rootProject.file('../dist/rocket-pilot-standalone.html')
+def gameAssets = layout.buildDirectory.dir('generated/game-assets').get().asFile
+
+android {
+    namespace 'com.fairuzenterprise.rocketpilot'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.fairuzenterprise.rocketpilot'
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        if (releaseStore) {
+            release {
+                storeFile rootProject.file(releaseStore)
+                storePassword signValue('storePassword', 'RP_KEYSTORE_PASSWORD')
+                keyAlias signValue('keyAlias', 'RP_KEY_ALIAS') ?: 'rocketpilot'
+                keyPassword signValue('keyPassword', 'RP_KEY_PASSWORD') ?: signValue('storePassword', 'RP_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (releaseStore) signingConfig signingConfigs.release
+        }
+    }
+
+    sourceSets {
+        main.assets.srcDirs += gameAssets
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+def copyGame = tasks.register('copyGame', Copy) {
+    doFirst {
+        if (!gameHtml.exists()) throw new GradleException("Game belum dibangun: jalankan `npm install && npm run build` di folder rocket-pilot dulu (${gameHtml} tidak ada).")
+    }
+    from(gameHtml) { rename { 'index.html' } }
+    into(gameAssets)
+}
+tasks.named('preBuild') { dependsOn(copyGame) }
