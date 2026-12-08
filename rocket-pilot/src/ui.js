@@ -86,7 +86,6 @@ export class UI {
       ['Musik & efek suara', 'Disintesis langsung dengan Web Audio'],
       ['Huruf', 'Oxanium · Google Fonts, SIL Open Font License'],
       ['Teknologi', 'three.js (© 2010-2024 three.js authors, MIT License) · WebGL · Web Audio · Node.js'],
-      ['Penguji', 'Kamu, dan para pilot di Wi‑Fi yang sama'],
       ['Ikuti', 'TikTok @_fyruz1'],
     ];
     this.screen('credits', `
