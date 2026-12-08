@@ -27,7 +27,11 @@ code{background:#0d1824;padding:1px 6px;border-radius:4px;color:var(--am);overfl
 
 /* boot */
 #boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 120%,#123a66 0,#05080d 60%);z-index:9}
-.boot-logo{font:800 42px var(--f);letter-spacing:.08em}.boot-logo b{color:var(--cy)}.boot-sub{color:var(--mut);margin-top:8px}
+.boot-logo{font:800 42px var(--f);letter-spacing:.08em;animation:fadeUp .7s .35s both}.boot-logo b{color:var(--cy)}.boot-sub{color:var(--mut);margin-top:8px;animation:fadeUp .7s .6s both}
+.boot-brand{display:flex;flex-direction:column;gap:4px;margin-bottom:22px;animation:fadeUp .7s both}
+.boot-brand b{font:700 15px var(--f);letter-spacing:.42em;color:#fff;padding-left:.42em}.boot-brand span{font-size:11px;letter-spacing:.5em;color:var(--mut);padding-left:.5em}
+#boot{transition:opacity .55s}#boot.out{opacity:0;pointer-events:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .boot-err{max-width:520px;color:var(--rd);padding:20px}
 #rotate{display:none}
 @media (orientation:portrait) and (pointer:coarse){body.inflight #rotate{display:grid;place-content:center;position:fixed;inset:0;background:rgba(5,8,13,.92);z-index:20;font-size:20px;color:var(--am)}}
@@ -53,7 +57,28 @@ code{background:#0d1824;padding:1px 6px;border-radius:4px;color:var(--am);overfl
 .nav{text-align:left;background:linear-gradient(90deg,rgba(20,38,58,.9),rgba(20,38,58,.25));border:0;border-left:3px solid var(--ln);padding:12px 18px;min-height:48px;font-size:18px;font-weight:600;letter-spacing:.06em;border-radius:0 8px 8px 0}
 .nav:hover,.nav:focus-visible{border-left-color:var(--cy);background:linear-gradient(90deg,rgba(40,90,140,.9),rgba(20,38,58,.2))}
 .nav.primary{border-left-color:var(--cy)}.nav.back{color:var(--mut)}
-.foot{color:var(--mut);font-size:13px;margin-top:16px}
+.foot{color:var(--mut);font-size:13px;margin-top:4px}
+.credit-line{display:flex;flex-direction:column;gap:2px;margin-top:14px;padding-top:10px;border-top:1px solid var(--ln);max-width:320px}
+.credit-line span{font-size:9px;letter-spacing:.38em;color:var(--mut)}.credit-line b{font-size:17px;letter-spacing:.28em;color:#e8f1f8;font-weight:600}.credit-line small{font-size:11px;color:var(--mut)}
+#screen.scr-credits{background:rgba(3,6,11,.82)}
+.credits{position:relative;width:min(640px,100%);height:100%;display:flex;flex-direction:column;align-items:center}
+.credits #crBack{position:absolute;left:0;top:0;z-index:1}
+.cr-roll{overflow:auto;width:100%;padding:10px 8px 30px;text-align:center;animation:fadeUp .6s both}
+.cr-brand{font-size:clamp(22px,4vw,34px);font-weight:700;letter-spacing:.3em;padding-left:.3em;color:#fff;margin-top:24px}
+.cr-sub{font-size:12px;letter-spacing:.5em;color:var(--mut);margin:6px 0 16px}
+.cr-logo{align-items:center;font-size:clamp(34px,6vw,58px);margin-bottom:18px}
+.credits dl{margin:0}.credits dt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cy);margin-top:14px}.credits dd{margin:4px 0 0;font-size:16px;color:var(--ink)}
+.cr-end{margin-top:26px;color:#cfe3f4;line-height:1.5}.cr-c{margin-top:14px;font-size:12px;letter-spacing:.3em;color:var(--mut)}
+.res-credit{margin:12px 0 0;text-align:center;font-size:11px;letter-spacing:.12em;color:var(--mut)}
+@media (max-height:520px){
+  .menu-left{gap:6px;overflow:auto}
+  .logo{flex-direction:row;gap:.3em;font-size:34px}.cr-logo{justify-content:center}
+  .tagline{margin-bottom:2px;font-size:12px}
+  .mainnav{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:400px}
+  .nav{min-height:40px;padding:8px 14px;font-size:15px}
+  .credit-line{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:6px;padding-top:6px;max-width:400px}.credit-line b{font-size:13px;letter-spacing:.2em}
+  .foot{font-size:11px}
+}
 .center-msg{text-align:center}.center-msg h1{font-size:32px;margin-bottom:8px}
 
 .panel{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-height:100%;overflow:auto}

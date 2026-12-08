@@ -41,11 +41,19 @@ class App {
     addEventListener('keydown', unlock, { capture: true });
     this.startDemo();
     this.ui.mainMenu();
-    document.getElementById('boot')?.remove();
+    this.hideBoot();
     requestAnimationFrame(t => this.frame(t));
     this.registerSW();
   }
 
+  // the studio credit stays up for a moment (tap to skip), then fades into the menu
+  hideBoot() {
+    const b = document.getElementById('boot');
+    if (!b) return;
+    const out = () => { if (b.classList.contains('out')) return; b.classList.add('out'); setTimeout(() => b.remove(), 600); };
+    b.addEventListener('pointerdown', out);
+    setTimeout(out, Math.max(0, 1600 - performance.now()));
+  }
   registerSW() {
     try {
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window && window.RP_SERVED) navigator.serviceWorker.register('sw.js').catch(() => {});

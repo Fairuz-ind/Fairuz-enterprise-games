@@ -63,17 +63,44 @@ export class UI {
           <button id="mHangar" class="nav">Hangar</button>
           <button id="mShips" class="nav">Spacecraft</button>
           <button id="mSettings" class="nav">Settings</button>
+          <button id="mCredits" class="nav">Credits</button>
           <button id="mExit" class="nav back">Exit</button>
         </nav>
-        <div class="foot">Pilot <b>${esc(S.name)}</b> · ${esc(SHIPS[S.ship].name)} · v0.1 prototype</div>
+        <div class="credit-line"><span>DIKEMBANGKAN OLEH</span><b>FAIRUZ ENTERPRISE</b><small>© 2026 · Rocket Pilot v0.1</small></div>
+        <div class="foot">Pilot <b>${esc(S.name)}</b> · ${esc(SHIPS[S.ship].name)}</div>
       </div>`, el => {
       el.querySelector('#mPlay').onclick = () => this.playMenu();
       el.querySelector('#mMulti').onclick = () => this.multiMenu();
       el.querySelector('#mHangar').onclick = () => this.hangarMenu();
       el.querySelector('#mShips').onclick = () => this.spacecraft();
       el.querySelector('#mSettings').onclick = () => this.settings(() => this.mainMenu());
+      el.querySelector('#mCredits').onclick = () => this.credits();
       el.querySelector('#mExit').onclick = () => this.exitDialog();
     });
+  }
+  credits() {
+    const rows = [
+      ['Ide, konsep & desain game', 'Fairuz'],
+      ['Produksi', 'Fairuz Enterprise'],
+      ['Pemrograman, model 3D & efek', 'Dibuat bersama Claude (AI dari Anthropic)'],
+      ['Musik & efek suara', 'Disintesis langsung dengan Web Audio'],
+      ['Huruf', 'Oxanium · Google Fonts, SIL Open Font License'],
+      ['Teknologi', 'three.js (© 2010-2024 three.js authors, MIT License) · WebGL · Web Audio · Node.js'],
+      ['Penguji', 'Kamu, dan para pilot di Wi‑Fi yang sama'],
+      ['Ikuti', 'TikTok @_fyruz1'],
+    ];
+    this.screen('credits', `
+      <div class="credits">
+        <button id="crBack" class="btn back">‹ Back</button>
+        <div class="cr-roll">
+          <div class="cr-brand">FAIRUZ ENTERPRISE</div>
+          <div class="cr-sub">mempersembahkan</div>
+          <div class="logo cr-logo"><span class="l1">ROCKET</span><span class="l2">PILOT</span></div>
+          <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+          <p class="cr-end">Terima kasih telah bermain.<br>Sampai jumpa di orbit, pilot.</p>
+          <p class="cr-c">© 2026 FAIRUZ ENTERPRISE</p>
+        </div>
+      </div>`, el => { el.querySelector('#crBack').onclick = () => this.mainMenu(); });
   }
   exitDialog() {
     const p = this.panel('exit', `<h2>Exit Rocket Pilot?</h2><p>Your settings, pilot name and loadout are saved on this device.</p>
@@ -647,7 +674,8 @@ export class UI {
       <tbody>${res.table.map(r => `<tr class="${r.id === me ? 'me' : ''}"><td class="n">${r.rank}</td><td>${esc(r.tag)} <b>${esc(r.name)}</b>${r.isBot ? ' <em class="badge">AI</em>' : ''}</td><td>${esc(SHIPS[r.shipType]?.name || '')}</td>
         <td class="n">${r.kills}</td><td class="n">${r.deaths}</td><td class="n">${r.assists}</td><td class="n">${r.dmgDealt}</td><td class="n">${r.dmgRecv}</td><td class="n">${fmtTime(r.survival)}</td></tr>`).join('')}</tbody></table></div>
       <div class="btnrow">${host ? '<button id="reLobby" class="btn primary">Back to lobby</button>' : ''}${!this.app.session?.relay ? '<button id="reAgain" class="btn primary">Play again</button>' : ''}<button id="reMenu" class="btn back">Main menu</button></div>
-      ${this.app.session?.relay && !client.isHost ? '<p class="note">Waiting for the host…</p>' : ''}`, 'dialog wide results');
+      ${this.app.session?.relay && !client.isHost ? '<p class="note">Waiting for the host…</p>' : ''}
+      <p class="res-credit">Rocket Pilot · © 2026 Fairuz Enterprise</p>`, 'dialog wide results');
     p.querySelector('#reMenu').onclick = () => { this.hidePanel('results'); this.app.leaveSession(); };
     p.querySelector('#reLobby') && (p.querySelector('#reLobby').onclick = () => { this.hidePanel('results'); this.app.hostBackToLobby(); });
     p.querySelector('#reAgain') && (p.querySelector('#reAgain').onclick = () => { this.hidePanel('results'); this.app.restartOffline(); });

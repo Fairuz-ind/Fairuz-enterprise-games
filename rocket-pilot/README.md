@@ -98,6 +98,19 @@ src/input.js     gyro, sentuh, keyboard, mouse           src/audio.js   suara & 
 server/server.js server LAN (static + WebSocket relay + UDP discovery + HTTPS)
 ```
 
+## Kredit
+
+- **Ide, konsep & desain game (GDD):** Fairuz
+- **Produksi:** Fairuz Enterprise · TikTok [@_fyruz1](https://www.tiktok.com/@_fyruz1)
+- **Pemrograman, model 3D & efek:** dibuat bersama Claude (AI dari Anthropic)
+- **Musik & efek suara:** disintesis langsung dengan Web Audio
+- **Huruf:** Oxanium (Google Fonts, SIL Open Font License)
+- **Pustaka:** [three.js](https://threejs.org) © 2010-2024 three.js authors, MIT License (catatan lisensinya ikut di dalam build)
+
+Credit tampil di dalam game pada tiga tempat: intro "FAIRUZ ENTERPRISE mempersembahkan", baris "DIKEMBANGKAN OLEH FAIRUZ ENTERPRISE" di menu utama, dan layar **Credits**.
+
+© 2026 Fairuz Enterprise. Hak cipta dilindungi.
+
 ## Batasan yang perlu diketahui
 
 - Engine di GDD masih TBD; prototipe ini memakai web (Three.js) agar langsung bisa dimainkan di Android tanpa store. Logika game dipisah dari rendering sehingga bisa dipindah ke engine lain.

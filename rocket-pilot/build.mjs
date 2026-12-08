@@ -10,12 +10,19 @@ fs.mkdirSync(out, { recursive: true });
 
 const res = await esbuild.build({
   entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: ['es2020'],
-  write: false, legalComments: 'none', logLevel: 'warning',
+  write: false, legalComments: 'eof', logLevel: 'warning', // keeps three.js's MIT licence notice
 });
 let js = res.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const css = fs.readFileSync('src/style.css', 'utf8');
 const tpl = fs.readFileSync('src/index.html', 'utf8');
+const CREDIT = `<!--
+  Rocket Pilot · © 2026 Fairuz Enterprise (TikTok @_fyruz1)
+  Ide & konsep: Fairuz · Dibuat bersama Claude (AI dari Anthropic)
+  three.js © 2010-2024 three.js authors, MIT License · Oxanium font, SIL Open Font License
+-->
+`;
 const page = (served) => tpl
+  .replace('<!DOCTYPE html>\n', () => '<!DOCTYPE html>\n' + CREDIT)
   .replace('/*__CSS__*/', () => css)
   .replace('/*__SERVED__*/false', () => String(served))
   .replace('<script type="module">/*__JS__*/</script>', () => `<script>${js}</script>`);
@@ -46,6 +53,7 @@ fs.writeFileSync(path.join(out, 'icon-192.png'), png(192, icon));
 fs.writeFileSync(path.join(out, 'icon-512.png'), png(512, icon));
 fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
   name: 'Rocket Pilot', short_name: 'Rocket Pilot', start_url: './', display: 'fullscreen', orientation: 'landscape',
+  description: 'Game pertarungan pesawat luar angkasa 3D di orbit Bumi oleh Fairuz Enterprise.',
   background_color: '#05080d', theme_color: '#05080d',
   icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
 }, null, 2));
