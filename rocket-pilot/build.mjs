@@ -3,7 +3,6 @@
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
 
 const out = 'dist';
 const VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
@@ -30,28 +29,8 @@ const page = (served) => tpl
 fs.writeFileSync(path.join(out, 'index.html'), page(true));
 fs.writeFileSync(path.join(out, 'rocket-pilot-standalone.html'), page(false));
 
-// ---------- icons (tiny PNG encoder) ----------
-function crc32(buf) { let c, crc = ~0; for (let n = 0; n < buf.length; n++) { c = (crc ^ buf[n]) & 0xff; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crc = (crc >>> 8) ^ c; } return ~crc >>> 0; }
-function chunk(type, data) { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc32(td)); return Buffer.concat([len, td, c]); }
-function png(size, px) {
-  const raw = Buffer.alloc((size * 4 + 1) * size);
-  for (let y = 0; y < size; y++) { raw[y * (size * 4 + 1)] = 0; for (let x = 0; x < size; x++) { const [r, g, b, a] = px(x / size, y / size); const o = y * (size * 4 + 1) + 1 + x * 4; raw[o] = r; raw[o + 1] = g; raw[o + 2] = b; raw[o + 3] = a; } }
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
-}
-const icon = (u, v) => {
-  const x = u - 0.5, y = v - 0.5;
-  const r = Math.hypot(x, y + 0.9);
-  let col = [5, 8, 13];
-  if (r < 0.78) { const t = Math.max(0, 1 - (0.78 - r) * 6); col = [Math.round(18 + 30 * t), Math.round(70 + 60 * t), Math.round(140 + 60 * t)]; } // earth limb
-  // delta fighter silhouette pointing up
-  const inTri = (v > 0.18 && v < 0.74) && Math.abs(x) < (v - 0.18) * 0.62 && !(v > 0.62 && Math.abs(x) < (v - 0.62) * 1.4);
-  if (inTri) col = Math.abs(x) < 0.035 && v > 0.3 && v < 0.5 ? [79, 195, 255] : [222, 230, 238];
-  if (v > 0.7 && v < 0.82 && Math.abs(x) < 0.05) col = [255, 160, 60];
-  return [...col, 255];
-};
-fs.writeFileSync(path.join(out, 'icon-192.png'), png(192, icon));
-fs.writeFileSync(path.join(out, 'icon-512.png'), png(512, icon));
+// ---------- icons: drawn in src/icon.svg, rendered to PNG in src/icons/ ----------
+for (const n of ['icon-192.png', 'icon-512.png']) fs.copyFileSync(path.join('src/icons', n), path.join(out, n));
 fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
   name: 'Rocket Pilot', short_name: 'Rocket Pilot', start_url: './', display: 'fullscreen', orientation: 'landscape',
   version: VERSION, description: 'Game pertarungan pesawat luar angkasa 3D di orbit Bumi oleh Fairuz Enterprise.',

@@ -7,6 +7,7 @@ Game pertarungan pesawat luar angkasa 3D di orbit Bumi: terbang bebas ke segala 
 ## Cara main
 
 - **Tanpa install:** buka `rocket-pilot/dist/` di GitHub Pages repo ini, atau unduh `dist/rocket-pilot-standalone.html` lalu buka di browser (semua mode offline melawan AI).
+- **APK Android:** download `apk/rocket-pilot.apk` (255 KB), buka file-nya, lalu izinkan "Instal dari sumber tidak dikenal" jika diminta. Berisi semua mode offline melawan AI.
 - **Multiplayer Wi‑Fi:** `cd rocket-pilot && npm install && npm start`, lalu buka alamat yang muncul dari HP/PC di Wi‑Fi yang sama.
 
 ## Isi

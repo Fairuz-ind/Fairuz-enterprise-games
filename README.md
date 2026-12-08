@@ -14,7 +14,7 @@ Setiap game berupa satu file HTML mandiri dan bisa langsung dimainkan di browser
 | **100 Days at the Farm** | Horor pixel top-down di peternakan, bertahan 100 hari | [`100-days-at-the-farm/`](100-days-at-the-farm/) |
 | **Echoes of the Veil** | Adventure RPG pixel turn-based, misteri fragmen ingatan | [`echoes-of-the-veil/`](echoes-of-the-veil/) |
 | **Hanya Kamu** | Game cerita romansa-obsesi | [`hanya-kamu/`](hanya-kamu/) |
-| **Rocket Pilot** | Pertarungan pesawat luar angkasa 3D di orbit Bumi, multiplayer LAN Wi‑Fi. Versi 1.0 (main: [`rocket-pilot/dist/`](rocket-pilot/dist/)) | [`rocket-pilot/`](rocket-pilot/) |
+| **Rocket Pilot** | Pertarungan pesawat luar angkasa 3D di orbit Bumi, multiplayer LAN Wi‑Fi. Versi 1.0 (main: [`rocket-pilot/dist/`](rocket-pilot/dist/), APK: [`apk/rocket-pilot.apk`](apk/rocket-pilot.apk)) | [`rocket-pilot/`](rocket-pilot/) |
 
 ## Tool
 
@@ -35,9 +35,10 @@ Semua game juga tersedia sebagai aplikasi Android: layar penuh, tanpa browser, d
 | **Zona Mati** | 277 KB | [`apk/zona-mati.apk`](apk/zona-mati.apk) |
 | **100 Days at the Farm** | 113 KB | [`apk/100-days-at-the-farm.apk`](apk/100-days-at-the-farm.apk) |
 | **Hanya Kamu** | 57 KB | [`apk/hanya-kamu.apk`](apk/hanya-kamu.apk) |
+| **Rocket Pilot** | 255 KB | [`apk/rocket-pilot.apk`](apk/rocket-pilot.apk) |
 | **Lirik Jadi Kode** | 69 KB | [`apk/lirik-jadi-kode.apk`](apk/lirik-jadi-kode.apk) |
 
-**Cara instal:** download APK, buka file-nya, lalu izinkan “Instal dari sumber tidak dikenal” jika diminta. Minimal Android 5.0. Tombol Kembali sekali membuka menu game, dua kali keluar dari aplikasi. Di Lirik Jadi Kode, video yang diunduh tersimpan di folder Download.
+**Cara instal:** download APK, buka file-nya, lalu izinkan “Instal dari sumber tidak dikenal” jika diminta. Minimal Android 5.0. Tombol Kembali sekali membuka menu game, dua kali keluar dari aplikasi. Di Lirik Jadi Kode, video yang diunduh tersimpan di folder Download. APK Rocket Pilot berisi mode offline melawan AI (FFA, Team, Practice, Free Flight); multiplayer Wi‑Fi dimainkan lewat versi browser dengan server LAN.
 
 ## Cara Main
 

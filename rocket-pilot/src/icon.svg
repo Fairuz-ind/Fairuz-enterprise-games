@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Rocket Pilot app icon · © 2026 Fairuz Enterprise -->
+  <defs>
+    <radialGradient id="sky" cx="0.5" cy="0.35" r="0.85">
+      <stop offset="0" stop-color="#132a4d"/>
+      <stop offset="0.55" stop-color="#081325"/>
+      <stop offset="1" stop-color="#03060c"/>
+    </radialGradient>
+    <radialGradient id="earth" cx="0.42" cy="0.08" r="0.75">
+      <stop offset="0" stop-color="#3f97e6"/>
+      <stop offset="0.18" stop-color="#2163b4"/>
+      <stop offset="0.4" stop-color="#103a74"/>
+      <stop offset="1" stop-color="#061633"/>
+    </radialGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6d0"/>
+      <stop offset="0.25" stop-color="#ffc44d"/>
+      <stop offset="0.7" stop-color="#ff6a1f" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ff3d00" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <!-- stars -->
+  <g fill="#cfe3ff">
+    <circle cx="58" cy="62" r="2.4"/><circle cx="132" cy="38" r="1.6"/><circle cx="214" cy="92" r="1.8"/>
+    <circle cx="452" cy="58" r="2.6"/><circle cx="398" cy="128" r="1.5"/><circle cx="470" cy="196" r="1.8"/>
+    <circle cx="40" cy="176" r="1.7"/><circle cx="96" cy="250" r="2"/><circle cx="330" cy="40" r="1.5"/>
+    <circle cx="440" cy="290" r="1.6"/><circle cx="26" cy="318" r="1.4"/>
+  </g>
+  <!-- Earth limb with atmosphere -->
+  <circle cx="300" cy="900" r="560" fill="#58c8ff" opacity="0.55" filter="url(#glow)"/>
+  <circle cx="300" cy="900" r="552" fill="url(#earth)"/>
+  <g fill="#e8f4ff" opacity="0.28">
+    <path d="M70 420 q60 -22 130 -10 q-50 18 -130 10z"/>
+    <path d="M300 372 q70 -12 140 6 q-70 10 -140 -6z"/>
+    <path d="M150 470 q80 -20 170 -4 q-90 16 -170 4z"/>
+  </g>
+  <circle cx="300" cy="900" r="552" fill="none" stroke="#9fe4ff" stroke-width="4" opacity="0.8"/>
+  <!-- tracer shots -->
+  <g stroke="#ffd36b" stroke-width="5" stroke-linecap="round" opacity="0.9">
+    <line x1="362" y1="122" x2="392" y2="92"/><line x1="404" y1="80" x2="434" y2="50"/>
+    <line x1="388" y1="150" x2="418" y2="120"/>
+  </g>
+  <!-- ship: low-poly delta fighter, nose up-right -->
+  <g transform="translate(236 262) rotate(40) scale(1.18)">
+    <!-- engine flames -->
+    <path d="M-20 62 L-8 62 L-14 168 Z" fill="url(#flame)"/>
+    <path d="M8 62 L20 62 L14 168 Z" fill="url(#flame)"/>
+    <ellipse cx="-14" cy="70" rx="12" ry="10" fill="#ffb347" opacity="0.7" filter="url(#soft)"/>
+    <ellipse cx="14" cy="70" rx="12" ry="10" fill="#ffb347" opacity="0.7" filter="url(#soft)"/>
+    <!-- wings -->
+    <path d="M0 -150 L-112 66 L-22 42 Z" fill="#e6edf4"/>
+    <path d="M0 -150 L112 66 L22 42 Z" fill="#9aa8b8"/>
+    <path d="M-112 66 L-46 78 L-22 42 Z" fill="#b9c5d2"/>
+    <path d="M112 66 L46 78 L22 42 Z" fill="#6f7d8e"/>
+    <!-- orange wing stripes -->
+    <path d="M-84 30 L-96 50 L-60 46 L-52 30 Z" fill="#ff8a2a"/>
+    <path d="M84 30 L96 50 L60 46 L52 30 Z" fill="#d9661a"/>
+    <!-- fuselage -->
+    <path d="M0 -150 L-24 44 L0 64 Z" fill="#f6f9fc"/>
+    <path d="M0 -150 L24 44 L0 64 Z" fill="#b4c0cd"/>
+    <!-- tail fins -->
+    <path d="M-10 10 L-30 -30 L-22 50 Z" fill="#cfd8e2"/>
+    <path d="M10 10 L30 -30 L22 50 Z" fill="#7f8c9c"/>
+    <!-- engines -->
+    <rect x="-22" y="46" width="16" height="18" rx="3" fill="#3b4654"/>
+    <rect x="6" y="46" width="16" height="18" rx="3" fill="#2c3540"/>
+    <!-- cockpit -->
+    <path d="M0 -96 L-11 -44 L0 -26 L11 -44 Z" fill="#4fc3ff"/>
+    <path d="M0 -96 L-11 -44 L0 -52 Z" fill="#c8f0ff"/>
+  </g>
+</svg>
