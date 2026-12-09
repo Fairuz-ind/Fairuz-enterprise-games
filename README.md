@@ -38,7 +38,7 @@ Semua game juga tersedia sebagai aplikasi Android: layar penuh, tanpa browser, d
 | **Rocket Pilot** | 255 KB | [`apk/rocket-pilot.apk`](apk/rocket-pilot.apk) |
 | **Lirik Jadi Kode** | 69 KB | [`apk/lirik-jadi-kode.apk`](apk/lirik-jadi-kode.apk) |
 
-**Cara instal:** download APK, buka file-nya, lalu izinkan “Instal dari sumber tidak dikenal” jika diminta. Minimal Android 5.0. Tombol Kembali sekali membuka menu game, dua kali keluar dari aplikasi. Di Lirik Jadi Kode, video yang diunduh tersimpan di folder Download. APK Rocket Pilot berisi mode offline melawan AI (FFA, Team, Practice, Free Flight); multiplayer Wi‑Fi butuh server LAN (`npm start` di satu komputer); mulai APK 1.2 cukup ketik alamat server di menu Multiplayer.
+**Cara instal:** download APK, buka file-nya, lalu izinkan “Instal dari sumber tidak dikenal” jika diminta. Minimal Android 5.0. Tombol Kembali sekali membuka menu game, dua kali keluar dari aplikasi. Di Lirik Jadi Kode, video yang diunduh tersimpan di folder Download. APK Rocket Pilot berisi mode offline melawan AI (FFA, Team, Practice, Free Flight); mulai APK 1.2 bisa mabar antar HP lewat Wi‑Fi atau hotspot tanpa laptop: satu HP menekan Create Room, teman tinggal mengetuk room-nya.
 
 ## Cara Main
 

@@ -2,11 +2,13 @@
 // Pembungkus WebView yang sama dengan APK Fairuz Enterprise lainnya:
 // layar penuh, game dari assets/index.html, tombol Kembali = Escape (menu jeda),
 // dua kali Kembali dalam 2 detik = keluar, suara dijeda saat aplikasi ditinggalkan.
+// Multiplayer: FEAndroid.lanHost/lanRooms menjalankan LanServer, jadi mabar cukup pakai HP.
 package com.fairuzenterprise.rocketpilot;
 
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.net.wifi.WifiManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -24,8 +26,13 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 public class MainActivity extends Activity {
@@ -38,6 +45,9 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private long lastBack = 0;
+    private LanServer lan;
+    private WifiManager.MulticastLock multicast;
+    private byte[] pageCache;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,6 +95,12 @@ public class MainActivity extends Activity {
                     return true;
                 }
                 return false;
+            }
+        });
+        lan = new LanServer(new LanServer.Page() {
+            @Override
+            public byte[] html() {
+                return gamePage();
             }
         });
         web.addJavascriptInterface(new Bridge(), "FEAndroid");
@@ -153,8 +169,56 @@ public class MainActivity extends Activity {
         hideBars();
     }
 
+    /** index.html dari assets, juga disajikan ke teman yang membuka alamat host di Chrome. */
+    private synchronized byte[] gamePage() {
+        if (pageCache == null) {
+            try {
+                InputStream in = getAssets().open("index.html");
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+                in.close();
+                pageCache = b.toByteArray();
+            } catch (Exception e) {
+                pageCache = "Rocket Pilot".getBytes();
+            }
+        }
+        return pageCache;
+    }
+
+    /** Beberapa HP membuang paket broadcast Wi-Fi kalau tidak ada multicast lock. */
+    private void holdMulticast() {
+        try {
+            if (multicast == null) {
+                WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                if (wm == null) return;
+                multicast = wm.createMulticastLock("rocket-pilot");
+                multicast.setReferenceCounted(false);
+            }
+            if (!multicast.isHeld()) multicast.acquire();
+        } catch (Exception e) {
+            // izin atau Wi-Fi tidak tersedia: tetap bisa gabung lewat alamat
+        }
+    }
+
+    private String lanStatusJson() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("ok", true);
+            o.put("serving", lan.serving());
+            o.put("port", lan.port());
+            o.put("ips", new JSONArray(LanServer.lanIPs()));
+            return o.toString();
+        } catch (Exception e) {
+            return "{\"ok\":false}";
+        }
+    }
+
     @Override
     protected void onDestroy() {
+        if (lan != null) lan.shutdown();
+        if (multicast != null && multicast.isHeld()) multicast.release();
         if (web != null) {
             web.destroy();
             web = null;
@@ -195,6 +259,40 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void toast(String m) {
             toastUi(m);
+        }
+
+        /** HP ini jadi server multiplayer (Create Room). */
+        @JavascriptInterface
+        public String lanHost() {
+            holdMulticast();
+            try {
+                lan.startServer(8080);
+            } catch (Exception e) {
+                try {
+                    lan.startServer(0);
+                } catch (Exception e2) {
+                    return "{\"ok\":false,\"error\":" + JSONObject.quote(String.valueOf(e2.getMessage())) + "}";
+                }
+            }
+            return lanStatusJson();
+        }
+
+        @JavascriptInterface
+        public String lanStatus() {
+            return lanStatusJson();
+        }
+
+        @JavascriptInterface
+        public void lanStop() {
+            lan.stopServer();
+        }
+
+        /** Room di Wi-Fi/hotspot yang sama (dari HP lain dan server komputer). */
+        @JavascriptInterface
+        public String lanRooms() {
+            holdMulticast();
+            lan.startDiscovery();
+            return lan.roomsJson();
         }
     }
 }

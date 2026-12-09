@@ -198,14 +198,29 @@ class App {
     S.lastIp = hp; saveSettings();
     return true;
   }
+  // Rocket Pilot APK: the phone itself can run the server (LanServer.java) and find rooms on the Wi-Fi/hotspot.
+  get native() { return typeof window.FEAndroid !== 'undefined' && typeof window.FEAndroid.lanRooms === 'function'; }
+  nativeCall(fn) { try { return JSON.parse(window.FEAndroid[fn]()); } catch (e) { return null; } }
+  phoneMode() { return this.server === undefined && this.native; }
   async discoverRooms() {
+    if (this.phoneMode()) return this.nativeCall('lanRooms') || [];
     try { const r = await fetch(serverBase(this.server) + 'api/rooms', { cache: 'no-store' }); return (await r.json()).rooms || []; } catch (e) { return []; }
+  }
+  // starts the server inside this phone; returns "127.0.0.1:port" for our own connection
+  startPhoneServer() {
+    const st = this.nativeCall('lanHost');
+    if (!st || !st.ok) throw new Error('phone server failed');
+    if (!st.ips?.length) { this.nativeCall('lanStop'); throw new Error('no wifi'); }
+    this.serverAddr = st.ips[0] + (st.port !== 8080 ? ':' + st.port : '');
+    return '127.0.0.1:' + st.port;
   }
 
   async hostRoom(mode, rules) {
-    const relay = new Relay(relayUrlFor(this.server));
-    await relay.connect();
-    const res = await relay.request({ t: 'create', name: `${S.name}'s room`, info: { mode, max: CFG.match.maxPlayers } }, ['created', 'error']).catch(e => { relay.close(); throw e; });
+    let server = this.server, phoneServer = false;
+    if (this.phoneMode()) { server = this.startPhoneServer(); phoneServer = true; }
+    const relay = new Relay(relayUrlFor(server));
+    try { await relay.connect(); } catch (e) { if (phoneServer) this.nativeCall('lanStop'); throw e; }
+    const res = await relay.request({ t: 'create', name: `${S.name}'s room`, info: { mode, max: CFG.match.maxPlayers } }, ['created', 'error']).catch(e => { relay.close(); if (phoneServer) this.nativeCall('lanStop'); throw e; });
     this.requestFullscreen();
     this.endSession();
     this.roomCode = res.code;
@@ -219,7 +234,7 @@ class App {
     relay.on('p', m => this.session?.host?.inbox.push([m.from, m.d]));
     relay.on('leave', m => this.session?.host?.removePlayer(m.id));
     relay.on('close', () => this.connectionLost());
-    this.session = { host, hostLink: link, client, relay, myId, online: true };
+    this.session = { host, hostLink: link, client, relay, myId, online: true, phoneServer };
     this.session.infoTimer = setInterval(() => { const h = this.session?.host; if (h) relay.send({ t: 'info', info: { mode: h.mode, phase: h.phase, players: [...h.players.values()].filter(p => !p.isBot).length, max: CFG.match.maxPlayers } }); }, 1500);
     this.ui.lobby(client);
     audio.music('menu');
@@ -276,6 +291,7 @@ class App {
   leaveSession() {
     const s = this.session;
     if (s?.relay) { if (!s.host) s.client.sendHost({ k: 'leave' }); s.relay.close(); }
+    if (s?.phoneServer) this.nativeCall('lanStop');
     this.endSession();
     this.startDemo();
     this.ui.mainMenu();

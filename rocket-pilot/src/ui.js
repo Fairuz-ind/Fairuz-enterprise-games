@@ -18,6 +18,8 @@ const NET_ERRORS = {
   'room is full': 'That room is full.',
   'timeout': 'The server did not answer. Check that you are on the same Wi‑Fi.',
   'connect failed': 'Could not reach the server. Check that you are on the same Wi‑Fi.',
+  'no wifi': 'Turn on Wi‑Fi or your hotspot first, then tap Create Room again.',
+  'phone server failed': 'This phone could not start a room. Close other games using the network and try again.',
 };
 const netError = e => NET_ERRORS[String(e?.message || e)] || String(e?.message || e);
 const sel = (opts, v) => opts.map(([val, lab]) => `<option value="${val}" ${String(val) === String(v) ? 'selected' : ''}>${lab}</option>`).join('');
@@ -194,7 +196,7 @@ export class UI {
     });
     const found = await this.app.findServer();
     if (this.view !== 'multi') return;
-    if (found) this.mpConnected(); else this.mpNoServer();
+    if (found || this.app.native) this.mpConnected(); else this.mpNoServer();
   }
   mpName() {
     const i = this.$('nName');
@@ -206,14 +208,15 @@ export class UI {
     const httpsPage = location.protocol === 'https:';
     body.innerHTML = `
       <div class="mp-setup">
-        <h3>Connect to the game server</h3>
-        <p>Multiplayer needs <b>one computer</b> on the same Wi‑Fi running the free Rocket Pilot server. Everyone (phones and PCs) connects to it.</p>
+        <h3>${this.app.native ? 'Join by address' : 'Connect to the game server'}</h3>
+        ${this.app.native ? `<p>Type the address shown in the host's room (for example <code>192.168.43.1</code>), or a computer server's address, then tap <b>Connect</b>.</p>
+        <p class="note">Phones don't need this to host: go back and tap <b>Create Room</b>.</p>` : `<p>Multiplayer needs <b>one computer</b> on the same Wi‑Fi running the free Rocket Pilot server, or a phone with the Rocket Pilot app hosting a room. Everyone connects to it.</p>
         <ol class="steps">
-          <li>On that computer, open the <code>rocket-pilot</code> folder and run <code>npm start</code> (first time: <code>npm install</code>).</li>
-          <li>It shows an address, for example <code>192.168.1.20</code>.</li>
+          <li>Easiest: a friend with the Rocket Pilot app taps <b>Create Room</b> and reads you the address on their screen.</li>
+          <li>Or on a computer, in the <code>rocket-pilot</code> folder, run <code>npm start</code> (first time: <code>npm install</code>).</li>
           <li>Type that address here and tap <b>Connect</b>.</li>
-        </ol>
-        <div class="row"><input id="nIp" class="ipin" placeholder="192.168.1.20" inputmode="decimal" value="${esc(S.lastIp ? S.lastIp.replace(/:8080$/, '') : '')}"><button id="nIpGo" class="btn primary">Connect</button></div>
+        </ol>`}
+        <div class="row"><input id="nIp" class="ipin" placeholder="192.168.1.20" inputmode="decimal" value="${esc(S.lastIp ? S.lastIp.replace(/:8080$/, '') : '')}"><button id="nIpGo" class="btn primary">Connect</button>${this.app.native ? '<button id="nPhone" class="btn back">Back</button>' : ''}</div>
         <div id="nIpMsg" class="mp-msg">${msg ? esc(msg) : ''}</div>
         ${httpsPage ? `<p class="note">This page was opened over https, which cannot reach a Wi‑Fi server. Use the Rocket Pilot APK, or open the <b>http://</b> address the server shows.</p>` : ''}
       </div>`;
@@ -226,6 +229,7 @@ export class UI {
       else { m.className = 'mp-msg bad'; m.textContent = `No server answered at ${ip}. Check the address and that this device is on the same Wi‑Fi.`; }
     };
     this.$('nIpGo').onclick = go;
+    if (this.$('nPhone')) this.$('nPhone').onclick = () => { this.app.server = undefined; this.app.serverAddr = ''; S.lastIp = ''; saveSettings(); this.mpConnected(); };
     this.$('nIp').onkeydown = e => { if (e.key === 'Enter') go(); };
   }
   mpConnected() {
@@ -233,9 +237,10 @@ export class UI {
     const r = Object.assign(defaultRules(), this.lastNetRules || {});
     r.bots = this.lastNetRules?.bots ?? 0;
     let mode = this.lastNetMode || 'ffa';
-    const typed = this.app.server != null;
+    const phone = this.app.phoneMode();
+    const typed = this.app.server != null || phone;
     body.innerHTML = `
-      <div class="srvbar"><i class="dot on"></i><span>Connected to server <b>${esc(this.app.serverAddr)}</b></span>${typed ? '<button id="nChange" class="btn small">Change</button>' : ''}</div>
+      <div class="srvbar"><i class="dot on"></i><span>${phone ? 'Phone play · everyone on the <b>same Wi‑Fi or hotspot</b>' : `Connected to server <b>${esc(this.app.serverAddr)}</b>`}</span>${typed ? `<button id="nChange" class="btn small">${phone ? 'Room not showing? Type address' : 'Change'}</button>` : ''}</div>
       <div class="mp-grid">
         <section>
           <h3>Join a friend</h3>
@@ -267,7 +272,13 @@ export class UI {
     this.mpJoin = join;
     const code = q('#nCode');
     code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
-    q('#nJoin').onclick = () => { const c = code.value.trim(); if (c.length === 4) join(c, null); else this.toast('Room codes have 4 letters, e.g. K7PX'); };
+    q('#nJoin').onclick = () => {
+      const c = code.value.trim();
+      if (c.length !== 4) return this.toast('Room codes have 4 letters, e.g. K7PX');
+      if (!phone) return join(c, null);
+      const rm = (this.mpRooms || []).find(r => r.code === c);
+      if (rm) join(c, rm.server); else this.toast('No room ' + c + ' on this Wi‑Fi yet. Make sure you are on the same Wi‑Fi or hotspot as the host.', 3500);
+    };
     code.onkeydown = e => { if (e.key === 'Enter') q('#nJoin').click(); };
     this.mpPoll();
   }
@@ -276,12 +287,13 @@ export class UI {
       const box = this.$('nRooms'); if (!box || this.view !== 'multi') return clearInterval(this.roomPoll);
       const rooms = await this.app.discoverRooms();
       if (!this.$('nRooms')) return;
+      this.mpRooms = rooms;
       box.innerHTML = rooms.length ? rooms.map(rm => {
         const open = rm.phase === 'lobby' && rm.players < rm.max;
         return `<button class="roomcard" data-code="${esc(rm.code)}" data-srv="${esc(rm.server || '')}" ${open ? '' : 'disabled'}>
           <b>${esc(rm.name)}</b><span>${esc(MODES[rm.mode]?.name || rm.mode)} · ${rm.players}/${rm.max} pilots</span>
           <em>${open ? 'JOIN' : rm.phase !== 'lobby' ? 'PLAYING' : 'FULL'}</em></button>`;
-      }).join('') : '<div class="muted">No rooms yet. Ask a friend to tap <b>Create Room</b>, or host one yourself.</div>';
+      }).join('') : `<div class="muted">No rooms yet. Ask a friend to tap <b>Create Room</b>, or host one yourself.${this.app.phoneMode() ? ' Rooms on your Wi‑Fi or hotspot appear here by themselves.' : ''}</div>`;
       box.querySelectorAll('.roomcard').forEach(b => b.onclick = () => this.mpJoin(b.dataset.code, b.dataset.srv || null));
     };
     clearInterval(this.roomPoll);
@@ -299,7 +311,11 @@ export class UI {
         <div class="cols">
           <section>
             <div class="bigcode"><span>ROOM CODE</span><b>${code}</b></div>
-            ${isHost ? `<ol class="steps small">
+            ${isHost && this.app.session?.phoneServer ? `<ol class="steps small">
+              <li>Friends join <b>your Wi‑Fi or your hotspot</b>.</li>
+              <li>They open Rocket Pilot → <b>Multiplayer</b> and tap your room (or type <b>${code}</b>).</li>
+              <li>No app? In Chrome they open <b>http://${addr}${addr.includes(':') ? '' : ':8080'}</b>.</li></ol>
+              <p class="note">Keep Rocket Pilot open on this phone: it runs the match.</p>` : isHost ? `<ol class="steps small">
               <li>Friends connect to the <b>same Wi‑Fi</b>.</li>
               <li>They open Multiplayer${addr ? ` (server <b>${addr}</b>)` : ''}.</li>
               <li>They tap your room, or type the code <b>${code}</b>.</li></ol>` : ''}
