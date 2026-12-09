@@ -33,17 +33,24 @@ export class Relay {
   close() { this.handlers.close = null; try { this.ws?.close(); } catch (e) {} this.open = false; clearInterval(this.pingTimer); }
 }
 
+// "192.168.1.20", "http://192.168.1.20:8080/", " 192.168.1.20:8080 " -> "192.168.1.20:8080" (or null)
+export function normServer(addr) {
+  let a = String(addr || '').trim().replace(/^[a-z]+:\/\//i, '').replace(/\/.*$/, '');
+  if (!/^[a-z0-9.\-]+(:\d{1,5})?$/i.test(a)) return null;
+  if (!a.includes(':')) a += location.protocol === 'https:' ? ':8443' : ':8080';
+  return a;
+}
+// base URL for the server's /api: same page when hostPort is null
+export function serverBase(hostPort) {
+  if (!hostPort) return '';
+  return (location.protocol === 'https:' ? 'https://' : 'http://') + hostPort + '/';
+}
+
 export function relayUrlFor(hostPort) {
   const secure = location.protocol === 'https:';
   if (!hostPort) return (secure ? 'wss://' : 'ws://') + location.host + '/ws';
-  const hp = hostPort.includes(':') ? hostPort : hostPort + (secure ? ':8443' : ':8080');
+  const hp = normServer(hostPort) || hostPort;
   return (secure ? 'wss://' : 'ws://') + hp + '/ws';
-}
-
-export function lanServerAvailable() {
-  return location.protocol === 'http:' || location.protocol === 'https:'
-    ? fetch('/api/ping', { cache: 'no-store' }).then(r => r.ok).catch(() => false)
-    : Promise.resolve(false);
 }
 
 // Host side link: delivers host messages to the local client (in-memory) and remote peers (relay).

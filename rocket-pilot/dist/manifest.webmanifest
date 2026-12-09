@@ -4,7 +4,7 @@
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Game pertarungan pesawat luar angkasa 3D di orbit Bumi oleh Fairuz Enterprise.",
   "background_color": "#05080d",
   "theme_color": "#05080d",

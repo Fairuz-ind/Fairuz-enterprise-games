@@ -250,11 +250,13 @@ httpServer.listen(PORT, '0.0.0.0', () => {
     }
   }
   startDiscovery(httpsOn);
-  console.log('\n  ROCKET PILOT — LAN server\n');
-  console.log(`  This device:  http://localhost:${PORT}`);
+  console.log('\n  ROCKET PILOT — server Wi-Fi siap / Wi-Fi server ready\n');
+  console.log(`  Di komputer ini:        http://localhost:${PORT}`);
   for (const a of IPS) {
-    console.log(`  Same Wi-Fi:   http://${a.ip}:${PORT}` + (httpsOn ? `   (gyroscope: https://${a.ip}:${HTTPS_PORT} — accept the certificate warning once)` : ''));
+    console.log(`  HP/PC lain (Wi-Fi sama): http://${a.ip}:${PORT}`);
+    console.log(`  Di APK Rocket Pilot:     Multiplayer → ketik ${a.ip} → Connect`);
+    if (httpsOn) console.log(`  (gyroscope di Chrome Android: https://${a.ip}:${HTTPS_PORT}, terima peringatan sertifikat sekali)`);
   }
-  if (!fs.existsSync(path.join(ROOT, 'index.html'))) console.log('\n  dist/ is empty — run "npm run build" first.');
-  console.log('\n  One player creates a room (host = match authority); others join with the room code or LAN discovery.\n');
+  if (!fs.existsSync(path.join(ROOT, 'index.html'))) console.log('\n  dist/ masih kosong — jalankan "npm run build" dulu.');
+  console.log('\n  Satu pemain menekan Create Room, yang lain memilih room itu (atau mengetik kodenya). Biarkan jendela ini terbuka.\n');
 });

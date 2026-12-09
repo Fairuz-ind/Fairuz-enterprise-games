@@ -11,6 +11,15 @@ import { esc, fmtTime, clamp } from './util.js';
 const VERSION = (typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev').replace(/\.0$/, '');
 const COLORS = ['#3fa9ff', '#ff4a4a', '#ffd23f', '#3ddc84', '#c17bff', '#ff8a3d', '#3de0e0', '#ff5fb0', '#e8edf2', '#9ccc3d'];
 const STATUS_LABEL = { lobby: 'In Lobby', in_station: 'In Station', active: 'Active', eliminated: 'Eliminated', respawning: 'Respawning', out: 'Spectating (out)', disconnected: 'Disconnected' };
+// server/relay errors in plain words
+const NET_ERRORS = {
+  'room not found': 'No room with that code. Check the code and try again.',
+  'match already in progress': 'That room is already playing. Join when the match ends.',
+  'room is full': 'That room is full.',
+  'timeout': 'The server did not answer. Check that you are on the same Wi‑Fi.',
+  'connect failed': 'Could not reach the server. Check that you are on the same Wi‑Fi.',
+};
+const netError = e => NET_ERRORS[String(e?.message || e)] || String(e?.message || e);
 const sel = (opts, v) => opts.map(([val, lab]) => `<option value="${val}" ${String(val) === String(v) ? 'selected' : ''}>${lab}</option>`).join('');
 
 export class UI {
@@ -116,17 +125,16 @@ export class UI {
   }
 
   // ------------------------------------------------------------------ play (offline)
-  rulesForm(r, prefix, modeKey) {
+  rulesForm(r, prefix, simple = false) {
     const livesOpts = [[1, '1'], [3, '3'], [5, '5'], [0, 'Unlimited']];
+    const bots = `<label>AI pilots<select id="${prefix}Bots">${sel([...Array(20).keys()].map(i => [i, i]), r.bots)}</select></label>`;
+    const diff = `<label>AI difficulty<select id="${prefix}Diff">${sel([[0, 'Easy'], [1, 'Normal'], [2, 'Hard']], r.difficulty)}</select></label>`;
+    const lives = `<label>Lives per pilot<select id="${prefix}Lives">${sel(livesOpts, r.lives)}</select></label>`;
+    const dur = `<label>Match length<select id="${prefix}Dur">${sel([[300, '5 min'], [600, '10 min'], [900, '15 min']], r.duration)}</select></label>`;
     return `
-      <div class="form-grid">
-        <label>AI pilots<select id="${prefix}Bots">${sel([...Array(20).keys()].map(i => [i, i]), r.bots)}</select></label>
-        <label>AI difficulty<select id="${prefix}Diff">${sel([[0, 'Easy'], [1, 'Normal'], [2, 'Hard']], r.difficulty)}</select></label>
-        <label>Lives per pilot<select id="${prefix}Lives">${sel(livesOpts, r.lives)}</select></label>
-        <label>Match length<select id="${prefix}Dur">${sel([[300, '5 min'], [600, '10 min'], [900, '15 min']], r.duration)}</select></label>
-      </div>
-      <details class="adv"><summary>Provisional rules (GDD items still TBD)</summary>
-        <div class="form-grid">
+      <div class="form-grid">${simple ? bots + dur : bots + diff + lives + dur}</div>
+      <details class="adv"><summary>${simple ? 'More rules' : 'Provisional rules (GDD items still TBD)'}</summary>
+        <div class="form-grid">${simple ? diff + lives : ''}
           <label>Hull HP<select id="${prefix}Hull">${sel([[60, '60'], [100, '100'], [150, '150'], [200, '200']], r.hullMax)}</select></label>
           <label>Shield overflow to Hull<select id="${prefix}Ovf">${sel([['false', 'No'], ['true', 'Yes']], r.overflow)}</select></label>
           <label>Component damage<select id="${prefix}Comp">${sel([['visual', 'Visual only'], ['gameplay', 'Affects gameplay']], r.componentDamage)}</select></label>
@@ -155,7 +163,7 @@ export class UI {
       <div class="panel wide">
         <div class="ph"><button id="pBack" class="btn back">‹ Back</button><h2>Play — offline</h2></div>
         <div class="modes">${cards.map(([k, n, d]) => `<button class="modecard ${k === mode ? 'on' : ''}" data-m="${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
-        <div id="pRules">${this.rulesForm(r, 'p', mode)}</div>
+        <div id="pRules">${this.rulesForm(r, 'p')}</div>
         <div class="btnrow"><button id="pStart" class="btn primary big">Start</button></div>
       </div>`, el => {
       const upd = () => { el.querySelectorAll('.modecard').forEach(b => b.classList.toggle('on', b.dataset.m === mode)); el.querySelector('#pRules').style.display = (mode === 'ffa' || mode === 'team') ? '' : 'none'; };
@@ -172,91 +180,143 @@ export class UI {
   }
 
   // ------------------------------------------------------------------ multiplayer (LAN)
+  // One screen: find the Wi-Fi server, then either tap a friend's room / type its code, or create a room.
   async multiMenu() {
-    const lan = await this.app.lanAvailable();
+    clearInterval(this.roomPoll);
+    this.screen('multi', `
+      <div class="panel wide mp">
+        <div class="ph"><button id="nBack" class="btn back">‹ Back</button><h2>Multiplayer · same Wi‑Fi</h2>
+          <label class="row mp-name">Your name <input id="nName" maxlength="16" value="${esc(S.name)}"></label></div>
+        <div id="nBody"><div class="muted mp-wait">Looking for the game server on this Wi‑Fi…</div></div>
+      </div>`, el => {
+      el.querySelector('#nBack').onclick = () => { clearInterval(this.roomPoll); this.mainMenu(); };
+      el.querySelector('#nName').onchange = () => this.mpName();
+    });
+    const found = await this.app.findServer();
+    if (this.view !== 'multi') return;
+    if (found) this.mpConnected(); else this.mpNoServer();
+  }
+  mpName() {
+    const i = this.$('nName');
+    if (i) { S.name = (i.value || 'PILOT').trim().slice(0, 16) || 'PILOT'; saveSettings(); }
+    return S.name;
+  }
+  mpNoServer(msg) {
+    const body = this.$('nBody'); if (!body) return;
+    const httpsPage = location.protocol === 'https:';
+    body.innerHTML = `
+      <div class="mp-setup">
+        <h3>Connect to the game server</h3>
+        <p>Multiplayer needs <b>one computer</b> on the same Wi‑Fi running the free Rocket Pilot server. Everyone (phones and PCs) connects to it.</p>
+        <ol class="steps">
+          <li>On that computer, open the <code>rocket-pilot</code> folder and run <code>npm start</code> (first time: <code>npm install</code>).</li>
+          <li>It shows an address, for example <code>192.168.1.20</code>.</li>
+          <li>Type that address here and tap <b>Connect</b>.</li>
+        </ol>
+        <div class="row"><input id="nIp" class="ipin" placeholder="192.168.1.20" inputmode="decimal" value="${esc(S.lastIp ? S.lastIp.replace(/:8080$/, '') : '')}"><button id="nIpGo" class="btn primary">Connect</button></div>
+        <div id="nIpMsg" class="mp-msg">${msg ? esc(msg) : ''}</div>
+        ${httpsPage ? `<p class="note">This page was opened over https, which cannot reach a Wi‑Fi server. Use the Rocket Pilot APK, or open the <b>http://</b> address the server shows.</p>` : ''}
+      </div>`;
+    const go = async () => {
+      const ip = this.$('nIp').value.trim(); if (!ip) return;
+      const m = this.$('nIpMsg'); m.className = 'mp-msg'; m.textContent = 'Connecting…';
+      const ok = await this.app.connectServer(ip);
+      if (this.view !== 'multi') return;
+      if (ok) this.mpConnected();
+      else { m.className = 'mp-msg bad'; m.textContent = `No server answered at ${ip}. Check the address and that this device is on the same Wi‑Fi.`; }
+    };
+    this.$('nIpGo').onclick = go;
+    this.$('nIp').onkeydown = e => { if (e.key === 'Enter') go(); };
+  }
+  mpConnected() {
+    const body = this.$('nBody'); if (!body) return;
     const r = Object.assign(defaultRules(), this.lastNetRules || {});
     r.bots = this.lastNetRules?.bots ?? 0;
-    this.screen('multi', `
-      <div class="panel wide">
-        <div class="ph"><button id="nBack" class="btn back">‹ Back</button><h2>Multiplayer — Local Wi‑Fi</h2></div>
-        ${lan ? '' : `<div class="warnbox"><b>LAN server not detected.</b> LAN rooms need the Rocket Pilot host server running on a device in the same Wi‑Fi (no internet needed):
-          <code>npm start</code> in the project folder, then open the printed address (e.g. <code>http://192.168.1.20:8080</code>) on every phone. You can still try <i>Join by IP</i> below.</div>`}
-        <label class="row">Pilot name <input id="nName" maxlength="16" value="${esc(S.name)}"></label>
-        <div class="cols">
-          <section>
-            <h3>Create Room</h3>
-            <label>Mode<select id="nMode">${sel([['ffa', 'Free For All'], ['team', 'Team Battle']], this.lastNetMode || 'ffa')}</select></label>
-            ${this.rulesForm(r, 'n')}
-            <button id="nCreate" class="btn primary" ${lan ? '' : 'disabled'}>Create Room (you host)</button>
-          </section>
-          <section>
-            <h3>Join Room</h3>
-            <div class="row"><input id="nCode" placeholder="Room code" maxlength="6" style="text-transform:uppercase"><button id="nJoin" class="btn" ${lan ? '' : 'disabled'}>Join</button></div>
-            <h3>LAN Discovery</h3>
-            <div id="nRooms" class="roomlist"><div class="muted">${lan ? 'Searching…' : 'Unavailable without the LAN server.'}</div></div>
-            <h3>Join by IP</h3>
-            <div class="row"><input id="nIp" placeholder="192.168.1.20:8080" value="${esc(S.lastIp || '')}"><button id="nIpGo" class="btn">Connect</button></div>
-            <div id="nIpMsg" class="muted"></div>
-          </section>
-        </div>
-      </div>`, el => {
-      const name = () => { S.name = (el.querySelector('#nName').value || 'PILOT').trim().slice(0, 16) || 'PILOT'; saveSettings(); return S.name; };
-      el.querySelector('#nBack').onclick = () => { clearInterval(this.roomPoll); this.mainMenu(); };
-      el.querySelector('#nCreate').onclick = () => {
-        name();
-        const rules = this.readRules(el, 'n'); const mode = el.querySelector('#nMode').value;
-        this.lastNetRules = rules; this.lastNetMode = mode;
-        clearInterval(this.roomPoll);
-        this.app.hostRoom(mode, rules).catch(e => this.toast('Could not create room: ' + e.message, 3000));
-      };
-      const join = (code, server) => { name(); clearInterval(this.roomPoll); this.app.joinRoom(code, server).catch(e => { this.toast('Join failed: ' + e.message, 3000); }); };
-      el.querySelector('#nJoin').onclick = () => { const c = el.querySelector('#nCode').value.trim().toUpperCase(); if (c) join(c, null); };
-      el.querySelector('#nIpGo').onclick = async () => {
-        const ip = el.querySelector('#nIp').value.trim(); if (!ip) return;
-        S.lastIp = ip; saveSettings();
-        const msg = el.querySelector('#nIpMsg'); msg.textContent = 'Connecting…';
-        try {
-          const rooms = await this.app.listRoomsAt(ip);
-          msg.innerHTML = rooms.length ? rooms.map(rm => `<div class="roomrow"><b>${esc(rm.code)}</b> ${esc(rm.name)} · ${esc(MODES[rm.mode]?.short || rm.mode)} · ${rm.players}/${rm.max} <button class="btn small" data-code="${esc(rm.code)}">Join</button></div>`).join('') : 'Connected — no open rooms on that host.';
-          msg.querySelectorAll('button[data-code]').forEach(b => b.onclick = () => join(b.dataset.code, ip));
-        } catch (e) { msg.textContent = 'Could not reach ' + ip + ' (' + e.message + ')'; }
-      };
-      if (lan) {
-        const poll = async () => {
-          const box = el.querySelector('#nRooms'); if (!box) return;
-          const rooms = await this.app.discoverRooms();
-          box.innerHTML = rooms.length ? rooms.map(rm => `<div class="roomrow"><b>${esc(rm.code)}</b> ${esc(rm.name)} · ${esc(MODES[rm.mode]?.short || rm.mode)} · ${rm.players}/${rm.max} ${rm.phase !== 'lobby' ? '<i>in match</i>' : `<button class="btn small" data-code="${esc(rm.code)}" data-srv="${esc(rm.server || '')}">Join</button>`}</div>`).join('') : '<div class="muted">No rooms found on this network yet.</div>';
-          box.querySelectorAll('button[data-code]').forEach(b => b.onclick = () => join(b.dataset.code, b.dataset.srv || null));
-        };
-        poll(); clearInterval(this.roomPoll); this.roomPoll = setInterval(poll, 2500);
-      }
-    });
+    let mode = this.lastNetMode || 'ffa';
+    const typed = this.app.server != null;
+    body.innerHTML = `
+      <div class="srvbar"><i class="dot on"></i><span>Connected to server <b>${esc(this.app.serverAddr)}</b></span>${typed ? '<button id="nChange" class="btn small">Change</button>' : ''}</div>
+      <div class="mp-grid">
+        <section>
+          <h3>Join a friend</h3>
+          <div id="nRooms" class="roomlist"><div class="muted">Searching for rooms…</div></div>
+          <div class="row"><input id="nCode" class="codein" placeholder="CODE" maxlength="4" autocapitalize="characters" autocomplete="off"><button id="nJoin" class="btn">Join with code</button></div>
+        </section>
+        <section>
+          <h3>Or host a room</h3>
+          <div class="modes small">${[['ffa', 'Free For All', 'Everyone for themselves'], ['team', 'Team Battle', 'Blue vs Red']].map(([k, n, d]) => `<button class="modecard ${k === mode ? 'on' : ''}" data-m="${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+          ${this.rulesForm(r, 'n', true)}
+          <button id="nCreate" class="btn primary big">Create Room</button>
+        </section>
+      </div>`;
+    const q = s => body.querySelector(s);
+    if (typed) q('#nChange').onclick = () => { clearInterval(this.roomPoll); this.mpNoServer(); };
+    body.querySelectorAll('.modecard').forEach(b => b.onclick = () => { mode = b.dataset.m; body.querySelectorAll('.modecard').forEach(x => x.classList.toggle('on', x === b)); });
+    const busy = on => body.querySelectorAll('button').forEach(b => b.disabled = on);
+    q('#nCreate').onclick = () => {
+      this.mpName();
+      const rules = this.readRules(body, 'n');
+      this.lastNetRules = rules; this.lastNetMode = mode;
+      clearInterval(this.roomPoll); busy(true);
+      this.app.hostRoom(mode, rules).catch(e => { busy(false); this.toast('Could not create the room: ' + netError(e), 3500); this.mpPoll(); });
+    };
+    const join = (code, server) => {
+      this.mpName(); clearInterval(this.roomPoll); busy(true);
+      this.app.joinRoom(code, server).catch(e => { busy(false); this.toast(netError(e), 3500); this.mpPoll(); });
+    };
+    this.mpJoin = join;
+    const code = q('#nCode');
+    code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+    q('#nJoin').onclick = () => { const c = code.value.trim(); if (c.length === 4) join(c, null); else this.toast('Room codes have 4 letters, e.g. K7PX'); };
+    code.onkeydown = e => { if (e.key === 'Enter') q('#nJoin').click(); };
+    this.mpPoll();
+  }
+  mpPoll() {
+    const poll = async () => {
+      const box = this.$('nRooms'); if (!box || this.view !== 'multi') return clearInterval(this.roomPoll);
+      const rooms = await this.app.discoverRooms();
+      if (!this.$('nRooms')) return;
+      box.innerHTML = rooms.length ? rooms.map(rm => {
+        const open = rm.phase === 'lobby' && rm.players < rm.max;
+        return `<button class="roomcard" data-code="${esc(rm.code)}" data-srv="${esc(rm.server || '')}" ${open ? '' : 'disabled'}>
+          <b>${esc(rm.name)}</b><span>${esc(MODES[rm.mode]?.name || rm.mode)} · ${rm.players}/${rm.max} pilots</span>
+          <em>${open ? 'JOIN' : rm.phase !== 'lobby' ? 'PLAYING' : 'FULL'}</em></button>`;
+      }).join('') : '<div class="muted">No rooms yet. Ask a friend to tap <b>Create Room</b>, or host one yourself.</div>';
+      box.querySelectorAll('.roomcard').forEach(b => b.onclick = () => this.mpJoin(b.dataset.code, b.dataset.srv || null));
+    };
+    clearInterval(this.roomPoll);
+    poll(); this.roomPoll = setInterval(poll, 2000);
   }
 
   lobby(client) {
     this.lobbyClient = client;
     const isHost = client.isHost;
+    const code = esc(this.app.roomCode || '');
+    const addr = esc(this.app.serverAddr || '');
     this.screen('lobby', `
       <div class="panel wide">
-        <div class="ph"><button id="lLeave" class="btn back">‹ Leave</button><h2>Lobby</h2><div class="code">Room <b>${esc(this.app.roomCode || '')}</b></div></div>
+        <div class="ph"><button id="lLeave" class="btn back">‹ Leave</button><h2>${isHost ? 'Your room' : 'Lobby'}</h2></div>
         <div class="cols">
-          <section><h3>Pilots</h3><div id="lPlayers" class="plist"></div></section>
+          <section>
+            <div class="bigcode"><span>ROOM CODE</span><b>${code}</b></div>
+            ${isHost ? `<ol class="steps small">
+              <li>Friends connect to the <b>same Wi‑Fi</b>.</li>
+              <li>They open Multiplayer${addr ? ` (server <b>${addr}</b>)` : ''}.</li>
+              <li>They tap your room, or type the code <b>${code}</b>.</li></ol>` : ''}
+            <h3>Pilots</h3><div id="lPlayers" class="plist"></div>
+          </section>
           <section>
             <h3>Match</h3>
             <div id="lInfo"></div>
-            ${isHost ? `<button id="lStart" class="btn primary big">Start Match</button>` : `<button id="lReady" class="btn primary big">Ready</button>`}
-            <button id="lHangar" class="btn">Hangar · ship & loadout</button>
-            <p class="note">Host device runs the match. Others join over the same Wi‑Fi with the room code${this.app.serverAddr ? ` at <b>${esc(this.app.serverAddr)}</b>` : ''}.</p>
+            ${isHost ? `<button id="lStart" class="btn primary big">Start Match</button><p class="note">Start when everyone is in. Pilots can still change ship and loadout in the Station before launch.</p>`
+              : `<div class="waitbox">Waiting for the host to start the match…</div>`}
+            <button id="lHangar" class="btn">Change ship & loadout</button>
           </section>
         </div>
       </div>`, el => {
       el.querySelector('#lLeave').onclick = () => this.app.leaveSession();
       el.querySelector('#lHangar').onclick = () => this.hangarMenu(() => { client.sendConfig(); this.lobby(client); });
       if (isHost) el.querySelector('#lStart').onclick = () => this.app.startHostedMatch();
-      else {
-        let ready = false;
-        el.querySelector('#lReady').onclick = e => { ready = !ready; client.setReady(ready); e.target.textContent = ready ? 'Not ready' : 'Ready'; e.target.classList.toggle('on', ready); };
-      }
       this.renderLobby(client);
     });
   }
@@ -264,16 +324,19 @@ export class UI {
     if (this.view !== 'lobby') return;
     const box = this.$('lPlayers'); if (!box) return;
     const ps = [...client.roster.values()].sort((a, b) => a.seq - b.seq);
-    box.innerHTML = ps.map((p, i) => `<div class="prow"><i class="dot" style="background:${esc(p.color)}"></i><b>${esc(p.name)}</b>
-      <span>${esc(SHIPS[p.shipType]?.name || '')}</span>${i === 0 ? '<em class="badge">HOST</em>' : ''}${p.isBot ? '<em class="badge">AI</em>' : ''}
-      <span class="rd ${p.ready ? 'on' : ''}">${p.ready || i === 0 ? 'READY' : 'waiting'}</span></div>`).join('') || '<div class="muted">Connecting…</div>';
+    box.innerHTML = ps.map((p, i) => `<div class="prow ${p.id === client.localId ? 'me' : ''}"><i class="dot" style="background:${esc(p.color)}"></i><b>${esc(p.name)}</b>
+      <span>${esc(SHIPS[p.shipType]?.name || '')}</span>${p.id === client.localId ? '<em class="badge">YOU</em>' : ''}
+      <span class="rd on">${i === 0 ? 'HOST' : p.isBot ? 'AI' : 'IN'}</span></div>`).join('') || '<div class="muted">Connecting…</div>';
     const r = client.rules || {};
+    const humans = ps.filter(p => !p.isBot).length;
     const info = this.$('lInfo');
     if (info) info.innerHTML = `<div class="kv"><span>Mode</span><b>${esc(MODES[client.mode]?.name || '')}</b></div>
-      <div class="kv"><span>Pilots</span><b>${ps.length} / ${CFG.match.maxPlayers}</b></div>
-      <div class="kv"><span>AI fill</span><b>${r.bots ?? 0}</b></div>
+      <div class="kv"><span>Players</span><b>${humans} / ${CFG.match.maxPlayers}</b></div>
+      <div class="kv"><span>AI pilots</span><b>${r.bots ?? 0}</b></div>
       <div class="kv"><span>Lives</span><b>${r.lives ? r.lives : 'Unlimited'}</b></div>
       <div class="kv"><span>Length</span><b>${fmtTime(r.duration || 0)}</b></div>`;
+    const st = this.$('lStart');
+    if (st) st.textContent = humans > 1 ? `Start Match · ${humans} players` : 'Start Match';
   }
   rosterChanged(client) {
     if (this.view === 'lobby') this.renderLobby(client);

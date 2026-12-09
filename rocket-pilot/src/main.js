@@ -9,7 +9,7 @@ import { Input } from './input.js';
 import { UI } from './ui.js';
 import { MatchHost } from './host.js';
 import { GameClient } from './client.js';
-import { Relay, HostLink, ClientLink, relayUrlFor } from './net.js';
+import { Relay, HostLink, ClientLink, relayUrlFor, normServer, serverBase } from './net.js';
 import { audio } from './audio.js';
 
 class App {
@@ -166,23 +166,46 @@ class App {
   }
   restartOffline() { if (this.lastOffline) this.startOffline(this.lastOffline.mode, this.lastOffline.rules); }
 
-  async lanAvailable() {
-    if (!/^https?:$/.test(location.protocol)) return false;
-    try { const r = await fetch('api/ping', { cache: 'no-store' }); if (!r.ok) return false; const j = await r.json(); this.serverAddr = j.addr || ''; return j.app === 'rocket-pilot'; } catch (e) { return false; }
+  // ---- game server on the Wi-Fi. this.server: null = the page itself came from the server,
+  // "ip:port" = a server typed by the player (APK, standalone page), undefined = none found.
+  async ping(hostPort) {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const to = setTimeout(() => ctl?.abort(), 2500);
+    try {
+      const r = await fetch(serverBase(hostPort) + 'api/ping', { cache: 'no-store', signal: ctl?.signal });
+      const j = r.ok ? await r.json() : null;
+      return j && j.app === 'rocket-pilot' ? j : null;
+    } catch (e) { return null; } finally { clearTimeout(to); }
+  }
+  async findServer() {
+    if (/^https?:$/.test(location.protocol)) {
+      const j = await this.ping(null);
+      if (j) { this.server = null; this.serverAddr = j.addr || location.host; return true; }
+    }
+    if (S.lastIp) {
+      const hp = normServer(S.lastIp), j = hp && await this.ping(hp);
+      if (j) { this.server = hp; this.serverAddr = hp; return true; }
+    }
+    this.server = undefined; this.serverAddr = '';
+    return false;
+  }
+  async connectServer(addr) {
+    const hp = normServer(addr);
+    if (!hp) return false;
+    const j = await this.ping(hp);
+    if (!j) return false;
+    this.server = hp; this.serverAddr = hp;
+    S.lastIp = hp; saveSettings();
+    return true;
   }
   async discoverRooms() {
-    try { const r = await fetch('api/rooms', { cache: 'no-store' }); return (await r.json()).rooms || []; } catch (e) { return []; }
-  }
-  async listRoomsAt(ipPort) {
-    const hp = ipPort.includes(':') ? ipPort : ipPort + (location.protocol === 'https:' ? ':8443' : ':8080');
-    const r = await fetch(`${location.protocol}//${hp}/api/rooms?local=1`, { cache: 'no-store' });
-    return (await r.json()).rooms || [];
+    try { const r = await fetch(serverBase(this.server) + 'api/rooms', { cache: 'no-store' }); return (await r.json()).rooms || []; } catch (e) { return []; }
   }
 
   async hostRoom(mode, rules) {
-    const relay = new Relay(relayUrlFor(null));
+    const relay = new Relay(relayUrlFor(this.server));
     await relay.connect();
-    const res = await relay.request({ t: 'create', name: `${S.name}'s room`, info: { mode, max: CFG.match.maxPlayers } }, ['created', 'error']);
+    const res = await relay.request({ t: 'create', name: `${S.name}'s room`, info: { mode, max: CFG.match.maxPlayers } }, ['created', 'error']).catch(e => { relay.close(); throw e; });
     this.requestFullscreen();
     this.endSession();
     this.roomCode = res.code;
@@ -226,9 +249,9 @@ class App {
     this.ui.lobby(s.client);
   }
   async joinRoom(code, server) {
-    const relay = new Relay(relayUrlFor(server));
+    const relay = new Relay(relayUrlFor(server || this.server));
     await relay.connect();
-    const res = await relay.request({ t: 'join', code, name: S.name }, ['joined', 'error']);
+    const res = await relay.request({ t: 'join', code, name: S.name }, ['joined', 'error']).catch(e => { relay.close(); throw e; });
     this.requestFullscreen();
     this.endSession();
     this.roomCode = code;
